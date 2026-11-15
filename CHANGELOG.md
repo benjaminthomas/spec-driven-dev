@@ -1,4 +1,6 @@
 # Changelog
+## 1.22.7 — 2026-11-15
+- risk-eval records `culprit_files_changed`: how many of the ticket's known culprit files the agent's fix actually touched, so a symptom-only fix whose tests pass (run 4 pilot: both arms null-checked the route and left the partner-side cause) is told apart from a root-cause fix.
 ## 1.22.6 — 2026-11-15
 - risk-eval replays only the agent's test files that can load on the machine (`mocha --dry-run`), and records how many could. Found by run 3: six runs that also extended a pre-existing integration test were scored "not caught" because that file needs the full app; replaying the loadable files, all six had caught the bug.
 - `--remeasure` takes `--risky=<json> --label=<name>` to re-measure a saved run against another ranking (e.g. formula v2), written beside the original report.

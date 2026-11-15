@@ -139,7 +139,7 @@ const METRICS = [
   ["risky_plan_files", "Risky files in the plan"], ["risky_files_with_tests", "…of those, with tests planned"],
   ["culprit_files_read", "Known culprit files looked at"], ["culprit_plan_files", "Known culprit files in the plan"], ["culprit_files_with_tests", "…of those, with tests planned"],
   ["tier_on_risky_tasks", "Avg tier of tasks on risky files (1–3)"], ["files_read", "Repo files looked at (Read/Grep/Bash)"],
-  ["tasks", "Tasks"], ["agent_test_files", "Test files the agent wrote or changed"], ["tests_pass_with_fix", "Agent's tests pass with its fix (0–1)"],
+  ["tasks", "Tasks"], ["culprit_files_changed", "Known culprit files actually changed by the fix"], ["agent_test_files", "Test files the agent wrote or changed"], ["tests_pass_with_fix", "Agent's tests pass with its fix (0–1)"],
   ["tests_fail_on_bug", "Agent's tests fail on the unfixed snapshot (0–1)"], ["bug_caught", "Bug caught: both of the above (0–1)"],
   ["cost_usd", "Cost (USD)"], ["output_tokens", "Output tokens"],
 ];
@@ -246,6 +246,8 @@ export async function riskEval(opts) {
       fs.writeFileSync(path.join(dir, `${tag}.diff`), sh(clone, "git", ["diff", "--cached"]));
       const testFiles = changed.filter(isTestFile);
       metrics.agent_test_files = testFiles.length;
+      // Root cause, not just symptom: how many of the known culprit files the agent actually changed.
+      const culpritsHere = parsed[t].culprits; metrics.culprit_files_changed = culpritsHere.length ? culpritsHere.filter((f) => changed.includes(f)).length : null;
       if (testCmd && !metrics.error) {
         // Replay only the test files that can load here: an agent that also extends a pre-existing integration test
         // (needing the full app, a database, or another Node version) must not be scored "not caught" for it.
