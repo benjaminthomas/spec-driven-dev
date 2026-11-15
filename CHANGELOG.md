@@ -1,4 +1,6 @@
 # Changelog
+## 1.22.8 — 2026-11-15
+- risk-eval `--risk-file=<md>`: on-arms see that file instead of the scored risk table (metrics still use the scored risky set), for U10's oracle arm, which puts a ticket's known culprit files at the top to bound what any file-ranking signal can do.
 ## 1.22.7 — 2026-11-15
 - risk-eval records `culprit_files_changed`: how many of the ticket's known culprit files the agent's fix actually touched, so a symptom-only fix whose tests pass (run 4 pilot: both arms null-checked the route and left the partner-side cause) is told apart from a root-cause fix.
 ## 1.22.6 — 2026-11-15

@@ -14,7 +14,7 @@
 //   spec-driven-dev usage [STP-123] models and tokens a feature used, from Claude Code's session files (--summary  --json)
 //   spec-driven-dev risk            GitRisk: score files from git history into specs/context/risk.md (--files=a,b  --json  --top=N  --since=…  --dependents=<json: file → count of call sites in other services>)
 //   spec-driven-dev settings        switch features from a menu (GitRisk, run-through, sharing); or --risk=on|off --after-approval=… --share=all|memory|none
-//   spec-driven-dev risk-eval       U8 experiment: run tickets with risk on vs off and compare agent behaviour (--tickets=<file> --runs=N --model=… --arms=on,off --timeout=20 --out=<dir>); a ticket line may end with [files: …], the files its real fix touched; --remeasure=<run dir> recomputes a saved run's metrics (with --risky=<json> --label=<name>: against another ranking, written beside the original)
+//   spec-driven-dev risk-eval       U8 experiment: run tickets with risk on vs off and compare agent behaviour (--tickets=<file> --runs=N --model=… --arms=on,off --timeout=20 --out=<dir>); a ticket line may end with [files: …], the files its real fix touched; --remeasure=<run dir> recomputes a saved run's metrics (with --risky=<json> --label=<name>: against another ranking, written beside the original); --risk-file=<md> gives on-arms that file instead of the scored table (U10 oracle)
 //                                   arms can be named with a model policy (--arms=A:off:opus,B:on:tiered); with --stages=…,implement,verify and a test command (--test=… or commands.test) each run also records whether the agent's tests catch the bug; --config=<file> is the clone's .spec-driven.yml
 //   flags: --yes  --global  --tools=claude,cursor  --skills=spec-create,...  --no-setup  --dir=<path>
 //          --layout=single|monorepo|multi-repo  --repos=~/Projects/frontend,/srv/backend  --workspace=<config dir>
@@ -962,7 +962,7 @@ async function riskEvalCmd() {
   if (!arms.length) throw new Error("--arms must be on, off, on,off, or named arms like A:off:opus,B:on:tiered");
   console.log(`GitRisk U8 experiment: ${tickets.length} ticket(s) × ${runs} run(s) × ${arms.length} arm(s) (${arms.join(", ")}) on ${root}`);
   const { dir } = await riskEval({ repo, tickets, arms, timeoutMin: Number(opt("timeout")) || 20, runs, model: opt("model") || "sonnet", stages, claude, out: path.resolve(DIR, opt("out") || "experiments"),
-    pluginDir: path.join(ROOT, "plugin"), since: c.risk?.since || "2 years ago", weights: c.risk?.weights, configText, testCmd: opt("test") || c.commands?.test || "" });
+    pluginDir: path.join(ROOT, "plugin"), since: c.risk?.since || "2 years ago", weights: c.risk?.weights, configText, testCmd: opt("test") || c.commands?.test || "", riskFile: opt("risk-file") ? path.resolve(DIR, opt("risk-file")) : null });
   console.log(`✓ Report: ${path.join(dir, "report.md")}`);
 }
 
