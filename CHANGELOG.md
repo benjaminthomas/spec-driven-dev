@@ -1,4 +1,7 @@
 # Changelog
+## 1.22.6 — 2026-11-15
+- risk-eval replays only the agent's test files that can load on the machine (`mocha --dry-run`), and records how many could. Found by run 3: six runs that also extended a pre-existing integration test were scored "not caught" because that file needs the full app; replaying the loadable files, all six had caught the bug.
+- `--remeasure` takes `--risky=<json> --label=<name>` to re-measure a saved run against another ranking (e.g. formula v2), written beside the original report.
 ## 1.22.5 — 2026-11-12
 - risk-eval tells the implementing agent the exact replay command and rules (unit tests only, helpers under test/, nothing under specs/ at replay, standard spec layout), found necessary by the run 3 pilot: both agents fixed the bug but their tests depended on a shim the replay could not see.
 ## 1.22.4 — 2026-11-12

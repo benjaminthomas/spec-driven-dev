@@ -14,7 +14,7 @@
 //   spec-driven-dev usage [STP-123] models and tokens a feature used, from Claude Code's session files (--summary  --json)
 //   spec-driven-dev risk            GitRisk: score files from git history into specs/context/risk.md (--files=a,b  --json  --top=N  --since=…  --dependents=<json: file → count of call sites in other services>)
 //   spec-driven-dev settings        switch features from a menu (GitRisk, run-through, sharing); or --risk=on|off --after-approval=… --share=all|memory|none
-//   spec-driven-dev risk-eval       U8 experiment: run tickets with risk on vs off and compare agent behaviour (--tickets=<file> --runs=N --model=… --arms=on,off --timeout=20 --out=<dir>); a ticket line may end with [files: …], the files its real fix touched; --remeasure=<run dir> recomputes a saved run's metrics
+//   spec-driven-dev risk-eval       U8 experiment: run tickets with risk on vs off and compare agent behaviour (--tickets=<file> --runs=N --model=… --arms=on,off --timeout=20 --out=<dir>); a ticket line may end with [files: …], the files its real fix touched; --remeasure=<run dir> recomputes a saved run's metrics (with --risky=<json> --label=<name>: against another ranking, written beside the original)
 //                                   arms can be named with a model policy (--arms=A:off:opus,B:on:tiered); with --stages=…,implement,verify and a test command (--test=… or commands.test) each run also records whether the agent's tests catch the bug; --config=<file> is the clone's .spec-driven.yml
 //   flags: --yes  --global  --tools=claude,cursor  --skills=spec-create,...  --no-setup  --dir=<path>
 //          --layout=single|monorepo|multi-repo  --repos=~/Projects/frontend,/srv/backend  --workspace=<config dir>
@@ -940,8 +940,10 @@ async function riskEvalCmd() {
   if (c.layout === "multi-repo" && real(repo) === real(root)) throw new Error("risk-eval runs on one repo: run it inside one of the workspace's repos");
   if (opt("remeasure")) {
     const { remeasure } = await import("./risk-eval.mjs");
-    const { dir } = remeasure({ runDir: path.resolve(DIR, opt("remeasure")), repo, since: c.risk?.since || "2 years ago", weights: c.risk?.weights });
-    console.log(`✓ Re-measured: ${path.join(dir, "report.md")} (first version kept as report-v1.md)`);
+    const label = opt("label") || null, riskyFile = opt("risky") ? path.resolve(DIR, opt("risky")) : null;
+    if ((label && !riskyFile) || (riskyFile && !label)) throw new Error("--risky=<json> and --label=<name> go together");
+    const { dir } = remeasure({ runDir: path.resolve(DIR, opt("remeasure")), repo, since: c.risk?.since || "2 years ago", weights: c.risk?.weights, riskyFile, label });
+    console.log(label ? `✓ Re-measured against ${path.basename(riskyFile)}: ${path.join(dir, `report-${label}.md`)}` : `✓ Re-measured: ${path.join(dir, "report.md")} (first version kept as report-v1.md)`);
     return;
   }
   const ticketsFile = opt("tickets");

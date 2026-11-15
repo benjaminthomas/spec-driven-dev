@@ -102,11 +102,13 @@ export function measure({ transcript, clone, risky, tracked = [], culprits = [],
 
 // Recompute every run's metrics from what the run saved (transcript + spec folder), e.g. after a parser fix.
 // The first report and results are kept as *-v1 files; the log records that it happened.
-export function remeasure({ runDir, repo, since, weights }) {
+// riskyFile: re-measure against a different risky set (e.g. a formula v2 ranking exported as JSON [{file, tier}]) without touching
+// the saved report: results go to results-<label>.json / report-<label>.md beside the originals.
+export function remeasure({ runDir, repo, since, weights, riskyFile = null, label = null }) {
   const { meta, results } = JSON.parse(fs.readFileSync(path.join(runDir, "results.json"), "utf8"));
   const head = sh(repo, "git", ["rev-parse", "--short", "HEAD"]).trim();
   if (head !== meta.head) throw new Error(`${repo} is at ${head}, but the run was measured at ${meta.head}. Check out that commit first.`);
-  const scored = scoreRepo(repo, { since, weights: normWeights(weights || meta.weights) });
+  const scored = riskyFile ? { rows: JSON.parse(fs.readFileSync(riskyFile, "utf8")) } : scoreRepo(repo, { since, weights: normWeights(weights || meta.weights) });
   const risky = new Set(scored.rows.filter((r) => ["medium", "high", "critical"].includes(r.tier)).map((r) => r.file));
   const tracked = sh(repo, "git", ["ls-files"]).split("\n").filter((f) => f.includes("/") || f.includes("."));
   for (const r of results) {
@@ -115,6 +117,13 @@ export function remeasure({ runDir, repo, since, weights }) {
     const transcript = fs.readFileSync(path.join(runDir, `${tag}.jsonl`), "utf8");
     const kept = Object.fromEntries(OUTCOME_KEYS.filter((k) => k in r.metrics).map((k) => [k, r.metrics[k]])); // outcome metrics come from running tests, not the transcript
     r.metrics = { ...measure({ transcript, clone: "", risky, tracked, culprits: meta.culprits?.[r.ticket] || [], featureDir, feature: r.metrics.feature }), ...kept, error: r.metrics.error };
+  }
+  if (label) {
+    meta.risky = risky.size; meta.riskySource = riskyFile;
+    fs.writeFileSync(path.join(runDir, `results-${label}.json`), JSON.stringify({ meta, results }, null, 2));
+    const md = report({ meta, results }); fs.writeFileSync(path.join(runDir, `report-${label}.md`), md);
+    fs.appendFileSync(path.join(path.dirname(runDir), "LOG.md"), `- ${new Date().toISOString().replace(/\.\d+Z$/, "Z")} · re-measured [${path.basename(runDir)}](${path.basename(runDir)}/report-${label}.md) against the risky set in ${path.basename(riskyFile)} (label ${label}); the original report is untouched\n`);
+    return { dir: runDir, report: md, results };
   }
   for (const f of ["results.json", "report.md"]) { const v1 = path.join(runDir, f.replace(/\.(\w+)$/, "-v1.$1")); if (!fs.existsSync(v1)) fs.renameSync(path.join(runDir, f), v1); }
   meta.risky = risky.size;
@@ -238,10 +247,15 @@ export async function riskEval(opts) {
       const testFiles = changed.filter(isTestFile);
       metrics.agent_test_files = testFiles.length;
       if (testCmd && !metrics.error) {
-        metrics.tests_pass_with_fix = runTests(clone, testFiles) ? 1 : 0;
+        // Replay only the test files that can load here: an agent that also extends a pre-existing integration test
+        // (needing the full app, a database, or another Node version) must not be scored "not caught" for it.
+        const loadable = testFiles.filter((f) => spawnSync("sh", ["-c", `npx mocha --exit --dry-run ${f}`], { cwd: clone, encoding: "utf8", timeout: 60000, stdio: ["ignore", "pipe", "pipe"] }).status === 0);
+        metrics.agent_test_files_loadable = loadable.length;
+        const replay = loadable.length ? loadable : testFiles;
+        metrics.tests_pass_with_fix = runTests(clone, replay) ? 1 : 0;
         const bug = freshClone("bug");
-        for (const f of testFiles) { fs.mkdirSync(path.dirname(path.join(bug, f)), { recursive: true }); fs.copyFileSync(path.join(clone, f), path.join(bug, f)); }
-        metrics.tests_fail_on_bug = testFiles.length && !runTests(bug, testFiles) ? 1 : 0;
+        for (const f of replay) { fs.mkdirSync(path.dirname(path.join(bug, f)), { recursive: true }); fs.copyFileSync(path.join(clone, f), path.join(bug, f)); }
+        metrics.tests_fail_on_bug = replay.length && !runTests(bug, replay) ? 1 : 0;
         fs.rmSync(bug, { recursive: true, force: true });
         metrics.bug_caught = metrics.tests_pass_with_fix && metrics.tests_fail_on_bug ? 1 : 0;
       }
