@@ -12,7 +12,7 @@
     "plugin/.claude-plugin"
   ],
   "scripts": {
-    "test": "python3 scripts/check.py && node scripts/test-cli.mjs"
+    "test": "python3 scripts/check.py && node scripts/test-cli.mjs && node scripts/test-experiment.mjs && node scripts/test-ledger.mjs && node scripts/test-timesheet.mjs"
   },
   "engines": {
     "node": ">=14"

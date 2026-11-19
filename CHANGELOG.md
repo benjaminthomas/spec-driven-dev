@@ -1,4 +1,8 @@
 # Changelog
+
+## Unreleased
+- **Experiment mode.** New `spec-experiment` skill and `spec-driven-dev experiment` commands (`new`, `approve`, `check`, `amend`, `log`, `ledger`, `timesheet`, `results`), plus `risk-eval --experiment=<name>`.
+- A design is dated and hashed at approval. Runs refuse a design that is not approved or has changed. The log is append-only, the cost ledger is rebuilt from run results, and timesheet suggestions come only from your own typed messages.
 ## 1.22.8 — 2026-11-15
 - risk-eval `--risk-file=<md>`: on-arms see that file instead of the scored risk table (metrics still use the scored risky set), for U10's oracle arm, which puts a ticket's known culprit files at the top to bound what any file-ranking signal can do.
 ## 1.22.7 — 2026-11-15

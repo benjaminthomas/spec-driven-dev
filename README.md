@@ -9,7 +9,7 @@ without guessing.** It first investigates the problem, then writes a plan you ap
 in parallel with tests and review, then checks the real running app, and finally commits and opens
 the PR.
 
-It's a set of nine [Agent Skills](https://agentskills.io), plain Markdown instruction files that
+It's a set of ten [Agent Skills](https://agentskills.io), plain Markdown instruction files that
 AI coding tools load on demand. It works with Claude Code, Codex CLI, Cursor, OpenCode, and Google Antigravity,
 in any language or framework, and in a single repo, a monorepo, or several repos that change
 together, even when those repos live in different folders. To set it up, run
@@ -24,6 +24,7 @@ together, even when those repos live in different folders. To set it up, run
 - [Project setup: your team's rules](#project-setup-your-teams-rules)
 - [How the workflow fits together](#how-the-workflow-fits-together)
 - [The skills, one by one](#the-skills-one-by-one)
+- [Experiment mode](#experiment-mode)
 - [What ends up in your repo](#what-ends-up-in-your-repo)
 - [Safety rails](#safety-rails)
 - [FAQ](#faq)
@@ -594,6 +595,50 @@ seven modes: `audit`, `content`, `optimize`, `competitors`, `citations`, `report
 first time, it asks a few questions about your brand, domain, and framework, and remembers the
 answers. See `plugin/skills/generative-seo/SKILL.md`.
 
+### Bonus: `spec-experiment`, pre-registered experiments
+
+This one isn't part of the workflow either. It helps you test whether a change to your agent
+workflow really helps, with the rules fixed before the first run. See [Experiment mode](#experiment-mode).
+
+---
+
+## Experiment mode
+
+Does a new prompt finish tasks more cheaply? Does another model fix more bugs? Agent runs can answer
+these questions, but only if you decide the rules before you look at the results.
+
+Experiment mode does that. The `spec-experiment` skill guides you through it. The
+`spec-driven-dev experiment` commands keep the records.
+
+| Step | What happens | Command |
+|---|---|---|
+| 1. Question | Say what you want to know. Check why the answer is not already known. | `experiment new <name>` makes a draft design |
+| 2. Design | Fill in the arms, the outcome rules, the decision table and the cost | edit the draft |
+| 3. Approve | Record who approved it, when, and the design's SHA-256 hash | `experiment approve <name> --by="<person>"` |
+| 4. Run | Runs refuse an unapproved or changed design | `experiment check <name>`, then `risk-eval --experiment=<name>` |
+| 5. Results | Rebuild the cost ledger, then write a results note | `experiment ledger`, `experiment results <name>` |
+| 6. Time (optional) | Suggest work spans from your own messages | `experiment timesheet --since=<date> [--write]` |
+
+Use `experiment log "<text>"` to note what happened during the runs. If the design must change after
+approval, use `experiment amend <name> --reason="<why>"`. The old hash, the new hash and the reason
+go into the log.
+
+Records go to `experiments/` by default. Set `experiments.dir` in `.spec-driven.yml` to keep them
+somewhere else, including outside the code repo, or pass `--experiments=<dir>` for one command.
+
+The honesty rules are built in:
+
+- **Pre-registered.** The design is dated and hashed when it is approved. Runs refuse a design that
+  is not approved or has changed.
+- **Append-only log.** `LOG.md` only gets new lines, in UTC. Nothing rewrites or reorders old lines.
+- **Human time only.** Time suggestions come only from messages you typed. Agent run time is never
+  counted. Each row starts as `unconfirmed`, and existing rows are never edited.
+- **Failed runs are counted.** A failed run is re-run and left out of the counts, and the note says
+  how many were left out.
+- **No verdict from the tool.** The results note has empty slots for the reading. A person writes it.
+- **Evidence only.** The tool records what happened. It does not decide whether any claim or
+  scheme applies to the work.
+
 ---
 
 ## What ends up in your repo
@@ -826,7 +871,7 @@ session's model for deep tasks instead of running them on a light one. Details p
 
 ### Fallback: MCP server (for tools without Agent Skills support)
 
-If your tool supports MCP but not Agent Skills, `mcp-server/` serves the same nine skills as MCP
+If your tool supports MCP but not Agent Skills, `mcp-server/` serves the same ten skills as MCP
 tools. It reads `plugin/skills/` directly, so there's nothing to keep in sync.
 
 ```bash
@@ -888,9 +933,10 @@ skips that step rather than failing.
 | `spec-checkpoint` | 6 · commit | 140 | 1,168 | 0 |
 | `spec-ship` | 7 · PR | 256 | 1,683 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
-| **Total** | | **2,251** | **20,328** | **26** |
+| `spec-experiment` | standalone | 121 | 1,114 | 2 |
+| **Total** | | **2,372** | **21,442** | **28** |
 
-- **9** skills: **1** setup + **7** workflow stages + **1** standalone
+- **10** skills: **1** setup + **7** workflow stages + **2** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback
 - **3** layouts: single repo, monorepo, multi-repo
 - **1** npm package, `@benjaminthomas/spec-driven-dev`, plus the Claude Code plugin `ticket-to-pr` and an MCP fallback

@@ -126,3 +126,9 @@ specs_dir: specs                # where specs/<feature>/ folders go (relative to
 #   - name: reverb-react
 #     url: git@github.com:acme/reverb-react.git
 #     role: merchant dashboard
+
+# Experiment mode (spec-driven-dev experiment …): designs, run ledger, timesheet suggestions.
+# experiments:
+#   dir: experiments                      # may be an absolute path outside the repo
+#   categories: [experiment, supporting, admin]
+#   counted: [experiment, supporting]

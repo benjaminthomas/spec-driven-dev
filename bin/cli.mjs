@@ -14,6 +14,7 @@
 //   spec-driven-dev usage [STP-123] models and tokens a feature used, from Claude Code's session files (--summary  --json)
 //   spec-driven-dev risk            GitRisk: score files from git history into specs/context/risk.md (--files=a,b  --json  --top=N  --since=…  --dependents=<json: file → count of call sites in other services>)
 //   spec-driven-dev settings        switch features from a menu (GitRisk, run-through, sharing); or --risk=on|off --after-approval=… --share=all|memory|none
+//   spec-driven-dev experiment     pre-registered experiments: new|approve|check|amend|log|ledger|timesheet|results (run `experiment` for usage); risk-eval --experiment=<name> refuses an unapproved or changed design
 //   spec-driven-dev risk-eval       U8 experiment: run tickets with risk on vs off and compare agent behaviour (--tickets=<file> --runs=N --model=… --arms=on,off --timeout=20 --out=<dir>); a ticket line may end with [files: …], the files its real fix touched; --remeasure=<run dir> recomputes a saved run's metrics (with --risky=<json> --label=<name>: against another ranking, written beside the original); --risk-file=<md> gives on-arms that file instead of the scored table (U10 oracle)
 //                                   arms can be named with a model policy (--arms=A:off:opus,B:on:tiered); with --stages=…,implement,verify and a test command (--test=… or commands.test) each run also records whether the agent's tests catch the bug; --config=<file> is the clone's .spec-driven.yml
 //   flags: --yes  --global  --tools=claude,cursor  --skills=spec-create,...  --no-setup  --dir=<path>
@@ -28,6 +29,9 @@ import { fileURLToPath } from "node:url";
 import { scoreRepo, riskMarkdown, normWeights, weightProblems, setConfigValue, riskSummaryBlock, withRiskSummary } from "./risk.mjs";
 import { SHARE_MODES, shareState, planShare, shareTitle } from "./share.mjs";
 import { featureUsage, summary as usageSummary, table as usageTable, resolveFeature, claudeDirName, totals as usageTotals } from "./usage.mjs";
+import { appendLog, newDesign, findDesign, approve, check, amend, resultsScaffold } from "./experiment.mjs";
+import { buildLedger, writeLedger } from "./ledger.mjs";
+import { suggest, timesheetRows, appendTimesheet } from "./timesheet.mjs";
 import { mergeConfig, overrides, splitConfig, dumpYaml, TEAM_HEADER, PERSONAL_HEADER, teamFileFor, readIf } from "./team.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -49,7 +53,7 @@ const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n) => args.find((a) => a.startsWith(`--${n}=`))?.split("=")[1];
 const command = args.find((a) => !a.startsWith("-")) || "install";
-const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "setup", "ci", "team"].includes(command) || (command === "uninstall" && flag("yes"));
+const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "experiment", "setup", "ci", "team"].includes(command) || (command === "uninstall" && flag("yes"));
 const DIR = path.resolve(opt("dir") || process.cwd());
 
 // Colour only for a person at a terminal; pipes, CI and NO_COLOR get plain text (and the tests stay plain).
@@ -934,6 +938,73 @@ function risk() {
   if (c.risk?.enabled === "off") console.log("  Note: risk.enabled is off in .spec-driven.yml, so the skills won't use this until you turn it on.");
 }
 
+// ---------- experiment: pre-registered designs, cost ledger, timesheet suggestions ----------
+// --experiments=<dir> (not --dir, which is the project folder) beats experiments.dir in the config; default "experiments".
+const expDir = (root, c) => path.resolve(root, expandHome(opt("experiments") || c.experiments?.dir || "experiments"));
+const EXP_USAGE = `Usage: spec-driven-dev experiment <subcommand>
+  new <name>                         start a dated draft design
+  approve <name> --by="<name>"       approve a filled-in design (records its hash)
+  check <name>                       is it approved and unchanged?
+  amend <name> --reason=… --by=…     record a change to an approved design
+  log "<text>"                       append a line to LOG.md
+  ledger                             rebuild cost-ledger.tsv from every run's results.json
+  timesheet --since=YYYY-MM-DD [--until=…] [--gap=30] [--category=…] [--write]
+  results <name>                     write a results scaffold (a person writes the verdict)
+Experiments folder: --experiments=<dir>, else experiments.dir in .spec-driven.yml, else ./experiments`;
+
+function experiment() {
+  const { root, c } = loadConfig();
+  const dir = expDir(root, c);
+  const [, sub, name] = args.filter((a) => !a.startsWith("-"));
+  const needName = () => { if (!name) throw new Error(`experiment ${sub} needs a name`); return name; };
+  if (sub === "new") {
+    const p = newDesign({ dir, name: needName(), templatePath: path.join(ROOT, "plugin/skills/spec-experiment/references/design-template.md") });
+    console.log(`✓ Design: ${p} (draft). Fill it in, then: spec-driven-dev experiment approve ${name} --by="<your name>"`);
+  } else if (sub === "approve") {
+    approve({ dir, name: needName(), by: opt("by") });
+    console.log(`✓ ${name} approved by ${opt("by")}; sha256 ${fs.readFileSync(findDesign(dir, name), "utf8").match(/^sha256: (\w{12})/m)?.[1]}…`);
+  } else if (sub === "check") {
+    const r = check({ dir, name: needName() });
+    if (!r.ok) throw new Error(r.reason);
+    console.log(`✓ ${name} approved, unchanged`);
+  } else if (sub === "amend") {
+    amend({ dir, name: needName(), reason: opt("reason"), by: opt("by") });
+    console.log(`✓ ${name} amended and logged`);
+  } else if (sub === "log") {
+    if (!name) throw new Error('experiment log needs the text: experiment log "<text>"');
+    appendLog(dir, name);
+    console.log(`✓ Logged in ${path.join(dir, "LOG.md")}`);
+  } else if (sub === "ledger") {
+    fs.mkdirSync(dir, { recursive: true });
+    const { path: f, totals: t } = writeLedger(dir);
+    console.log(`✓ Ledger: ${f}\n  ${t.rows} row(s): ${t.ok} ok, ${t.failed} failed. Total ${t.cost.toFixed(2)} USD`);
+    for (const [m, v] of Object.entries(t.byModel)) console.log(`  model ${m}: ${v.toFixed(2)} USD`);
+    for (const [d, v] of Object.entries(t.byDay)) console.log(`  ${d}: ${v.runs} run(s), ${v.ok} ok, ${v.cost.toFixed(2)} USD`);
+    for (const s of t.skipped) console.log(`  skipped (unreadable): ${s}`);
+  } else if (sub === "timesheet") {
+    if (!opt("since")) throw new Error("experiment timesheet needs --since=YYYY-MM-DD");
+    const cats = c.experiments?.categories || ["experiment", "supporting", "admin"], cat = opt("category") || cats[0];
+    if (flag("write") && !cats.includes(cat)) throw new Error(`--category must be one of: ${cats.join(", ")}`);
+    const repos = c.layout === "multi-repo" ? (c.repos || []).map((r) => path.resolve(root, expandHome(String(r.path || "")))) : [];
+    const gap = Number(opt("gap")) || 30;
+    const r = suggest({ projectDirs: [dir, root, ...repos], since: opt("since"), until: opt("until"), gapMin: gap });
+    const show = (label, list, h) => { console.log(`${label}: ${list.length} span(s), ${h.toFixed(1)} h`); for (const s of list) console.log(`  ${new Date(s.start).toISOString().slice(0, 16)} – ${new Date(s.end).toISOString().slice(11, 16)} (${s.messages} messages)`); };
+    show(`Gap rule (${gap} min)`, r.gapRule, r.totalGapH);
+    show("Hour rule (60 min)", r.hourRule, r.totalHourH);
+    if (flag("write")) { appendTimesheet(dir, timesheetRows(r.gapRule, cat)); console.log(`✓ Appended ${r.gapRule.length} unconfirmed row(s) to ${path.join(dir, "TIMESHEET.md")}`); }
+    console.log("These are suggestions from your own messages only. Confirm or edit them; agent run time is never counted.");
+  } else if (sub === "results") {
+    findDesign(dir, needName());
+    let rows = fs.existsSync(dir) ? buildLedger(dir).rows : [];
+    const log = fs.existsSync(path.join(dir, "LOG.md")) ? fs.readFileSync(path.join(dir, "LOG.md"), "utf8").split("\n") : [];
+    const at = log.findIndex((l) => l.includes(`design ${name} `) && /approved/.test(l));
+    const after = at >= 0 ? log.slice(at).join("\n") : "";
+    const named = rows.filter((r) => after.includes(r.run_dir));
+    if (named.length) rows = named;
+    console.log(`✓ Results scaffold: ${resultsScaffold({ dir, name, ledgerRows: rows })}`);
+  } else console.log(EXP_USAGE);
+}
+
 async function riskEvalCmd() {
   const { file, root, c } = loadConfig();
   const repo = gitTop(DIR);
@@ -946,6 +1017,12 @@ async function riskEvalCmd() {
     console.log(label ? `✓ Re-measured against ${path.basename(riskyFile)}: ${path.join(dir, `report-${label}.md`)}` : `✓ Re-measured: ${path.join(dir, "report.md")} (first version kept as report-v1.md)`);
     return;
   }
+  // The gate runs first so an unapproved or changed design spends nothing.
+  const expName = opt("experiment"), expFolder = expDir(root, c);
+  if (expName) {
+    const g = check({ dir: expFolder, name: expName });
+    if (!g.ok) throw new Error(`Experiment "${expName}" can't run: ${g.reason}`);
+  }
   const ticketsFile = opt("tickets");
   if (!ticketsFile) throw new Error("Pass --tickets=<file> with one ticket per line");
   const tickets = fs.readFileSync(path.resolve(DIR, ticketsFile), "utf8").split("\n").map((l) => l.replace(/^\s*[-*]\s+/, "").trim()).filter((l) => l && !l.startsWith("#"));
@@ -953,6 +1030,7 @@ async function riskEvalCmd() {
   if (!opt("claude") && !onPath("claude")) throw new Error("risk-eval drives Claude Code headlessly; install it first (https://code.claude.com)");
   const { riskEval } = await import("./risk-eval.mjs");
   const runs = Number(opt("runs")) || 1, stages = splitList(opt("stages") || "investigate,create");
+  if (expName) appendLog(expFolder, `run started for ${expName}: ${tickets.length} ticket(s) × ${runs} × ${splitList(opt("arms") || "on,off").length} arm(s)`);
   // A workspace config's repo paths don't resolve inside a lone clone, so a multi-repo member gets a single-repo config.
   // The clone's config: --config=<file> as given (a snapshot outside the workspace has no team config to inherit, and a
   // tiered arm needs a models block); otherwise a single-repo copy of this config carrying the team's models, effort and commands.
@@ -960,8 +1038,8 @@ async function riskEvalCmd() {
     : c.layout === "multi-repo" ? "version: 1\nlayout: single\n" + dumpYaml(Object.fromEntries(["models", "effort", "commands"].filter((k) => c[k]).map((k) => [k, c[k]]))) : file ? fs.readFileSync(file, "utf8") : "";
   const arms = splitList(opt("arms") || "on,off");
   if (!arms.length) throw new Error("--arms must be on, off, on,off, or named arms like A:off:opus,B:on:tiered");
-  console.log(`GitRisk U8 experiment: ${tickets.length} ticket(s) × ${runs} run(s) × ${arms.length} arm(s) (${arms.join(", ")}) on ${root}`);
-  const { dir } = await riskEval({ repo, tickets, arms, timeoutMin: Number(opt("timeout")) || 20, runs, model: opt("model") || "sonnet", stages, claude, out: path.resolve(DIR, opt("out") || "experiments"),
+  console.log(`risk-eval${expName ? ` (experiment ${expName})` : ""}: ${tickets.length} ticket(s) × ${runs} run(s) × ${arms.length} arm(s) (${arms.join(", ")}) on ${root}`);
+  const { dir } = await riskEval({ repo, tickets, arms, timeoutMin: Number(opt("timeout")) || 20, runs, model: opt("model") || "sonnet", stages, claude, out: opt("out") ? path.resolve(DIR, opt("out")) : expName ? expFolder : path.resolve(DIR, "experiments"),
     pluginDir: path.join(ROOT, "plugin"), since: c.risk?.since || "2 years ago", weights: c.risk?.weights, configText, testCmd: opt("test") || c.commands?.test || "", riskFile: opt("risk-file") ? path.resolve(DIR, opt("risk-file")) : null });
   console.log(`✓ Report: ${path.join(dir, "report.md")}`);
 }
@@ -1249,6 +1327,7 @@ try {
   else if (command === "ci") ci();
   else if (command === "team") { if (args.includes("init")) teamInit(); else throw new Error("Use: spec-driven-dev team init"); }
   else if (command === "risk-eval") await riskEvalCmd();
+  else if (command === "experiment") experiment();
   else if (command === "install") {
     if (HANDOFF) console.log("No interactive terminal (for example a \"!\" command in Claude Code), so the skills go to the AI tools it finds, for this project.\n");
     const tools = await install();
@@ -1256,7 +1335,7 @@ try {
   } else if (command === "setup" && opt("join")) join();
   else if (SETUP_IN_AGENT) handOver([], true);
   else if (command === "setup") await setup();
-  else throw new Error(`Unknown command "${command}" — use install (default), setup, settings, team, ci, uninstall, doctor, status, context, risk, or risk-eval`);
+  else throw new Error(`Unknown command "${command}" — use install (default), setup, settings, team, ci, uninstall, doctor, status, context, risk, risk-eval, or experiment`);
   if (command === "setup" && !SETUP_IN_AGENT) console.log('\nNext: in your AI tool, say "investigate <ticket>" or "create a spec".');
 } catch (e) {
   console.error(`✗ ${e.message}`);

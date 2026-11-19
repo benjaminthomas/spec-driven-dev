@@ -25,10 +25,11 @@ found wins. If `{specs_dir}/team.yml` exists, read it first and let `.spec-drive
 it. This skill uses these keys:
 
 - `experiments.dir`: where records live (default `experiments/`). It may be an absolute path
-  outside the code repo.
+  outside the code repo. `--experiments=<dir>` overrides it for one command.
 - `experiments.categories` (default `experiment`, `supporting`, `admin`) and
   `experiments.counted` (default `experiment`, `supporting`): timesheet categories and which of
-  them count. These are the team's own choice. Never decide them yourself.
+  them count. These are the team's own choice. Never decide them yourself. The CLI records the
+  category on each row; when summing time, count only the `experiments.counted` categories.
 
 **No config?** Use the defaults and offer to save `experiments.dir` to `.spec-driven.yml`.
 
@@ -70,7 +71,7 @@ repo's source. It writes only inside the experiments folder.
    `spec-driven-dev experiment approve <name> --by="<their name>"`. Use the name they give you.
 3. Never approve on their behalf, and never invent a name for `--by`. The hash and the LOG line show any edit made outside `amend`, but plain files are not tamper-proof; keep designs under version control or a shared folder.
 4. After approval the design does not change. A real change goes through
-   `spec-driven-dev experiment amend <name> --reason="<why>"`, which logs the old hash, the new
+   `spec-driven-dev experiment amend <name> --reason="<why>" --by="<your name>"`, which logs the old hash, the new
    hash and the reason. Ask the person for the reason. Do not write it for them.
 
 ## Step 5: Runs

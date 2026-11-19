@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "ticket-to-pr",
-      "description": "Spec-driven feature pipeline (spec-setup / spec-investigate / spec-create / spec-implement / spec-verify / spec-review / spec-checkpoint / spec-ship) + generative-seo, a portable SEO/GEO skill for any project.",
+      "description": "Spec-driven feature pipeline (spec-setup / spec-investigate / spec-create / spec-implement / spec-verify / spec-review / spec-checkpoint / spec-ship) + generative-seo, a portable SEO/GEO skill for any project, + spec-experiment, pre-registered experiments with a cost ledger.",
       "source": "./plugin",
       "category": "productivity"
     }

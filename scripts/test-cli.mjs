@@ -449,7 +449,7 @@ const ucli = (...a) => execFileSync("node", [CLI, ...a], { env: { ...process.env
 ucli("--yes", "--global", "--no-setup", "--tools=cursor,codex", `--dir=${un}`);
 ucli("setup", "--yes", `--dir=${un}`);
 let uo = ucli("uninstall", `--dir=${un}`);
-assert.ok(uo.includes("9 skills in") && uo.includes("npx download cache") && uo.includes("Nothing removed") && uo.includes("Kept: your settings file"), uo);
+assert.ok(uo.includes("10 skills in") && uo.includes("npx download cache") && uo.includes("Nothing removed") && uo.includes("Kept: your settings file"), uo);
 assert.ok(fs.existsSync(path.join(unHome, ".cursor/skills/spec-setup/SKILL.md")), "listing must not delete");
 uo = ucli("uninstall", "--yes", `--dir=${un}`);
 assert.ok(!fs.existsSync(path.join(unHome, ".cursor/skills/spec-setup")) && !fs.existsSync(path.join(unHome, ".agents/skills/spec-create")), uo);
@@ -617,6 +617,30 @@ assert.equal(doctor(toc).code, 0, doctor(toc).out);
 
 // 10. --version
 assert.equal(cli("--version").trim(), JSON.parse(fs.readFileSync(path.join(path.dirname(CLI), "..", "package.json"), "utf8")).version);
+
+// 10b. experiment mode: design, approval, run gate, log, ledger
+{
+  const ex = path.join(tmp, "exp");
+  repo(ex, {}, ["x"]);
+  const xc = (...a) => cli("experiment", ...a, `--dir=${ex}`);
+  assert.ok(xc("new", "demo").includes("(draft)"));
+  assert.throws(() => xc("approve", "demo", "--by=Tester"), /placeholders/);
+  const dp = path.join(ex, "experiments", "designs", fs.readdirSync(path.join(ex, "experiments", "designs"))[0]);
+  fs.writeFileSync(dp, fs.readFileSync(dp, "utf8").replace(/\{[^{}\n]+\}/g, "filled").replace(/^\s*(TODO|TBD)\s*$/gm, "filled"));
+  assert.ok(xc("approve", "demo", "--by=Tester").includes("approved"));
+  assert.throws(() => xc("amend", "demo", "--reason=x"), /needs --by/);
+  assert.ok(xc("check", "demo").includes("approved, unchanged"));
+  fs.appendFileSync(dp, "\nedited after approval\n");
+  assert.throws(() => xc("check", "demo"), /changed after approval/);
+  fs.writeFileSync(path.join(ex, "t.txt"), "a ticket\n");
+  assert.throws(() => cli("risk-eval", "--experiment=demo", "--tickets=t.txt", `--dir=${ex}`), /can't run: design changed/);
+  xc("amend", "demo", "--reason=test", "--by=Tester");
+  assert.ok(xc("check", "demo").includes("unchanged"));
+  xc("log", "hello");
+  assert.equal(fs.readFileSync(path.join(ex, "experiments", "LOG.md"), "utf8").split("\n").filter((l) => l.endsWith("· hello")).length, 1);
+  assert.ok(/0 row/.test(xc("ledger")));
+  assert.ok(xc().includes("Usage: spec-driven-dev experiment"));
+}
 
 // 11. bad input fails loudly
 assert.throws(() => cli("--yes", "--tools=nope", "--no-setup", `--dir=${single}`));
