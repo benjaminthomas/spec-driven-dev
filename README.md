@@ -617,7 +617,7 @@ Experiment mode does that. The `spec-experiment` skill guides you through it. Th
 | 3. Approve | Record who approved it, when, and the design's SHA-256 hash | `experiment approve <name> --by="<person>"` |
 | 4. Run | Runs refuse an unapproved or changed design | `experiment check <name>`, then `risk-eval --experiment=<name>` |
 | 5. Results | Rebuild the cost ledger, then write a results note | `experiment ledger`, `experiment results <name>` |
-| 6. Time (optional) | Suggest work spans from your own messages | `experiment timesheet --since=<date> [--write]` |
+| 6. Time (optional) | Suggest work spans from your own messages | `experiment timesheet --since=<date> [--write]`; reads only the experiments folder and this folder by default, `--repos=a,b` or `--all-repos` add more |
 
 Use `experiment log "<text>"` to note what happened during the runs. If the design must change after
 approval, use `experiment amend <name> --reason="<why>"`. The old hash, the new hash and the reason
@@ -933,8 +933,8 @@ skips that step rather than failing.
 | `spec-checkpoint` | 6 · commit | 140 | 1,168 | 0 |
 | `spec-ship` | 7 · PR | 256 | 1,683 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
-| `spec-experiment` | standalone | 121 | 1,114 | 2 |
-| **Total** | | **2,372** | **21,442** | **28** |
+| `spec-experiment` | standalone | 123 | 1,148 | 2 |
+| **Total** | | **2,374** | **21,476** | **28** |
 
 - **10** skills: **1** setup + **7** workflow stages + **2** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback

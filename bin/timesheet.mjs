@@ -40,11 +40,12 @@ export function spans(times, { gapMin = 30, leadMin = 5 } = {}) {
 const hours = (list) => list.reduce((n, s) => n + (s.end - s.start), 0) / (60 * MIN);
 
 export function suggest({ projectDirs, since, until, gapMin = 30, base = path.join(os.homedir(), ".claude", "projects") }) {
-  const names = new Set(projectDirs.map((d) => claudeDirName(path.resolve(d))));
+  const labels = new Map(projectDirs.map((d) => [claudeDirName(path.resolve(d)), path.resolve(d)]));
+  const names = new Set(labels.keys());
   const lo = since ? Date.parse(since) : -Infinity, hi = until ? Date.parse(until) : Infinity;
   if (Number.isNaN(lo)) throw new Error(`Invalid since date "${since}"`);
   if (Number.isNaN(hi)) throw new Error(`Invalid until date "${until}"`);
-  const times = [];
+  const items = [];
   let dirs = [];
   try { dirs = fs.readdirSync(base).filter((n) => names.has(n)); } catch {}
   for (const n of dirs) {
@@ -53,10 +54,13 @@ export function suggest({ projectDirs, since, until, gapMin = 30, base = path.jo
     for (const f of files) {
       let recs = [];
       try { recs = readJsonl(path.join(base, n, f)); } catch { continue; }
-      for (const t of humanMessages(recs)) if (t >= lo && t < hi) times.push(t);
+      for (const t of humanMessages(recs)) if (t >= lo && t < hi) items.push({ t, src: labels.get(n) });
     }
   }
-  const gapRule = spans(times, { gapMin }), hourRule = spans(times, { gapMin: 60 });
+  const times = items.map((i) => i.t);
+  // Spans are disjoint and ordered, so each message belongs to the first span whose last message is at or after it.
+  const withSources = (list) => { const sorted = [...items].sort((a, b) => a.t - b.t); let k = 0; return list.map((s) => { const sources = {}; for (; k < sorted.length && sorted[k].t <= s.end; k++) sources[sorted[k].src] = (sources[sorted[k].src] || 0) + 1; return { ...s, sources }; }); };
+  const gapRule = withSources(spans(times, { gapMin })), hourRule = withSources(spans(times, { gapMin: 60 }));
   return { gapRule, hourRule, totalGapH: hours(gapRule), totalHourH: hours(hourRule) };
 }
 

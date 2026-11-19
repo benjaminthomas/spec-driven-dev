@@ -640,6 +640,15 @@ assert.equal(cli("--version").trim(), JSON.parse(fs.readFileSync(path.join(path.
   assert.equal(fs.readFileSync(path.join(ex, "experiments", "LOG.md"), "utf8").split("\n").filter((l) => l.endsWith("· hello")).length, 1);
   assert.ok(/0 row/.test(xc("ledger")));
   assert.ok(xc().includes("Usage: spec-driven-dev experiment"));
+  // timesheet: no sessions -> nothing written; unknown repo -> clear error
+  const ts = xc("timesheet", "--since=2020-01-01", "--write");
+  assert.ok(ts.includes("Searched:") && ts.includes("Nothing to write"), ts);
+  assert.ok(!fs.existsSync(path.join(ex, "experiments", "TIMESHEET.md")), "empty block written");
+  const ws = path.join(tmp, "tsws"), wr = path.join(ws, "api");
+  repo(wr, {}, ["x"]);
+  fs.writeFileSync(path.join(ws, ".spec-driven.yml"), 'layout: multi-repo\nrepos:\n  - path: "api"\n');
+  assert.throws(() => cli("experiment", "timesheet", "--since=2020-01-01", "--repos=nope", `--dir=${wr}`), /Unknown repo "nope".*api/);
+  assert.ok(cli("experiment", "timesheet", "--since=2020-01-01", "--repos=api", `--dir=${wr}`).includes("Searched:"));
 }
 
 // 11. bad input fails loudly

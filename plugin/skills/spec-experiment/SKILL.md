@@ -99,7 +99,9 @@ repo's source. It writes only inside the experiments folder.
 
 1. Offer `spec-driven-dev experiment timesheet --since=<date>`. It lists suggested work spans
    built only from the person's own typed messages, with the chosen gap and the 60-minute rule
-   side by side.
+   side by side. It reads only the experiments folder and the current folder by default;
+   `--repos=a,b` adds named workspace repos, `--all-repos` adds all plus the workspace root.
+   Each span shows how many messages came from which folder.
 2. Present the suggestions. The person confirms, edits or drops each one. `--write` appends them
    as `unconfirmed`. Only the person confirms.
 3. Never raise hours above what the messages show. Never count agent run time.

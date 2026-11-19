@@ -949,6 +949,7 @@ const EXP_USAGE = `Usage: spec-driven-dev experiment <subcommand>
   log "<text>"                       append a line to LOG.md
   ledger                             rebuild cost-ledger.tsv from every run's results.json
   timesheet --since=YYYY-MM-DD [--until=…] [--gap=30] [--category=…] [--write]
+                                     [--repos=a,b | --all-repos]  (default: experiments folder + this folder only)
   results <name>                     write a results scaffold (a person writes the verdict)
 Experiments folder: --experiments=<dir>, else experiments.dir in .spec-driven.yml, else ./experiments`;
 
@@ -985,13 +986,24 @@ function experiment() {
     if (!opt("since")) throw new Error("experiment timesheet needs --since=YYYY-MM-DD");
     const cats = c.experiments?.categories || ["experiment", "supporting", "admin"], cat = opt("category") || cats[0];
     if (flag("write") && !cats.includes(cat)) throw new Error(`--category must be one of: ${cats.join(", ")}`);
-    const repos = c.layout === "multi-repo" ? (c.repos || []).map((r) => path.resolve(root, expandHome(String(r.path || "")))) : [];
+    const wsRepos = c.layout === "multi-repo" ? (c.repos || []).map((r) => ({ name: path.basename(String(r.name || r.path || "")), abs: path.resolve(root, expandHome(String(r.path || ""))) })) : [];
+    // Default scope: the experiments folder and the folder/repo this runs in. Other repos and the workspace root are opt-in.
+    const dirs = [dir, DIR, gitTop(DIR) || DIR];
+    if (flag("all-repos")) dirs.push(root, ...wsRepos.map((r) => r.abs));
+    else for (const want of String(opt("repos") || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+      const hit = wsRepos.find((r) => r.name === want || r.abs === path.resolve(DIR, expandHome(want)));
+      if (!hit) throw new Error(`Unknown repo "${want}". Workspace repos: ${wsRepos.map((r) => r.name).join(", ") || "(none: no multi-repo workspace config)"}`);
+      dirs.push(hit.abs);
+    }
+    const searched = [...new Set(dirs.map((d) => path.resolve(d)))];
     const gap = Number(opt("gap")) || 30;
-    const r = suggest({ projectDirs: [dir, root, ...repos], since: opt("since"), until: opt("until"), gapMin: gap });
-    const show = (label, list, h) => { console.log(`${label}: ${list.length} span(s), ${h.toFixed(1)} h`); for (const s of list) console.log(`  ${new Date(s.start).toISOString().slice(0, 16)} – ${new Date(s.end).toISOString().slice(11, 16)} (${s.messages} messages)`); };
+    const r = suggest({ projectDirs: searched, since: opt("since"), until: opt("until"), gapMin: gap });
+    console.log(`Searched: ${searched.join(", ")}`);
+    const show = (label, list, h) => { console.log(`${label}: ${list.length} span(s), ${h.toFixed(1)} h`); for (const s of list) { console.log(`  ${new Date(s.start).toISOString().slice(0, 16)} – ${new Date(s.end).toISOString().slice(11, 16)} (${s.messages} messages)`); for (const [f, n] of Object.entries(s.sources)) console.log(`    from ${f}: ${n} messages`); } };
     show(`Gap rule (${gap} min)`, r.gapRule, r.totalGapH);
     show("Hour rule (60 min)", r.hourRule, r.totalHourH);
-    if (flag("write")) { appendTimesheet(dir, timesheetRows(r.gapRule, cat)); console.log(`✓ Appended ${r.gapRule.length} unconfirmed row(s) to ${path.join(dir, "TIMESHEET.md")}`); }
+    if (flag("write") && !r.gapRule.length) console.log("Nothing to write: no spans found, so no block was added.");
+    else if (flag("write")) { appendTimesheet(dir, timesheetRows(r.gapRule, cat)); console.log(`✓ Appended ${r.gapRule.length} unconfirmed row(s) to ${path.join(dir, "TIMESHEET.md")}`); }
     console.log("These are suggestions from your own messages only. Confirm or edit them; agent run time is never counted.");
   } else if (sub === "results") {
     findDesign(dir, needName());

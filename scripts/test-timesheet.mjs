@@ -72,3 +72,20 @@ assert.ok(r.totalGapH < r.totalHourH);
 assert.throws(() => suggest({ projectDirs: [exp], since: "garbage", base }), /since/);
 assert.throws(() => suggest({ projectDirs: [exp], until: "garbage", base }), /until/);
 console.log("timesheet tests passed");
+
+// per-span sources: two requested folders counted separately, an unrequested folder never read
+{
+  const b = fs.mkdtempSync(path.join(os.tmpdir(), "src-"));
+  const A = path.join(b, "A"), B = path.join(b, "B"), C = path.join(b, "C");
+  for (const [dir, rs] of [[A, [user("09:00", "a1"), user("09:10", "a2"), user("13:00", "a3")]], [B, [user("09:05", "b1")]], [C, [user("09:06", "c1")]]]) {
+    fs.mkdirSync(path.join(b, claudeDirName(dir)), { recursive: true });
+    w(path.join(b, claudeDirName(dir), "s.jsonl"), rs);
+  }
+  const x = suggest({ projectDirs: [A, B], since: "2026-03-02", until: "2026-03-03", base: b });
+  assert.equal(x.gapRule.length, 2);
+  assert.deepEqual(x.gapRule[0].sources, { [A]: 2, [B]: 1 });
+  assert.deepEqual(x.gapRule[1].sources, { [A]: 1 });
+  assert.equal(x.gapRule[0].messages, 3);
+  assert.ok(!JSON.stringify(x).includes(C));
+}
+console.log("timesheet source tests passed");
