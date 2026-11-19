@@ -42,6 +42,9 @@ const hours = (list) => list.reduce((n, s) => n + (s.end - s.start), 0) / (60 * 
 export function suggest({ projectDirs, since, until, gapMin = 30, base = path.join(os.homedir(), ".claude", "projects") }) {
   const labels = new Map(projectDirs.map((d) => [claudeDirName(path.resolve(d)), path.resolve(d)]));
   const names = new Set(labels.keys());
+  // A time with no zone is read as UTC, not the machine's local time.
+  const utc = (s) => (s && /[T ]\d\d:\d\d/.test(s) && !/(Z|[+-]\d\d:?\d\d)$/i.test(s) ? `${s.replace(" ", "T")}Z` : s);
+  since = utc(since); until = utc(until);
   const lo = since ? Date.parse(since) : -Infinity, hi = until ? Date.parse(until) : Infinity;
   if (Number.isNaN(lo)) throw new Error(`Invalid since date "${since}"`);
   if (Number.isNaN(hi)) throw new Error(`Invalid until date "${until}"`);

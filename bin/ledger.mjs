@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const HEADER = ["run_dir", "model", "repo", "arm", "run", "status", "cost_usd", "input_tokens", "output_tokens", "turns"];
+const HEADER = ["run_dir", "model", "repo", "arm", "run", "status", "cost_usd", "input_tokens", "output_tokens", "turns", "experiment"];
 
 // Arms are stored as spec strings ("A:off:opus") or as parsed objects ({ name, risk, model }); "tiered" means no pin.
 function modelFor(meta, arm) {
@@ -30,7 +30,7 @@ export function buildLedger(dir) {
       rows.push({
         run_dir: run, model: modelFor(meta, r.arm), repo, arm: String(r.arm ?? ""), run: r.run,
         status: m.error ? "failed" : "ok", cost_usd: Number(m.cost_usd) || 0, input_tokens: Number(m.input_tokens) || 0,
-        output_tokens: Number(m.output_tokens) || 0, turns: Number(m.turns) || 0,
+        output_tokens: Number(m.output_tokens) || 0, turns: Number(m.turns) || 0, experiment: String(meta.experiment ?? ""),
       });
     }
   }

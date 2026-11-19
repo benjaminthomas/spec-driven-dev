@@ -634,7 +634,9 @@ assert.equal(cli("--version").trim(), JSON.parse(fs.readFileSync(path.join(path.
   assert.throws(() => xc("check", "demo"), /changed after approval/);
   fs.writeFileSync(path.join(ex, "t.txt"), "a ticket\n");
   assert.throws(() => cli("risk-eval", "--experiment=demo", "--tickets=t.txt", `--dir=${ex}`), /can't run: design changed/);
-  xc("amend", "demo", "--reason=test", "--by=Tester");
+  assert.throws(() => cli("risk-eval", "--experiment=demo", "--out=elsewhere", "--tickets=t.txt", `--dir=${ex}`), /--out can't be used with --experiment/);
+  xc("amend", "demo", "--reason=a=b c=d", "--by=Tester");
+  assert.ok(fs.readFileSync(path.join(ex, "experiments", "LOG.md"), "utf8").includes("Tester: a=b c=d ("), "reason cut at =");
   assert.ok(xc("check", "demo").includes("unchanged"));
   xc("log", "hello");
   assert.equal(fs.readFileSync(path.join(ex, "experiments", "LOG.md"), "utf8").split("\n").filter((l) => l.endsWith("· hello")).length, 1);
@@ -644,6 +646,17 @@ assert.equal(cli("--version").trim(), JSON.parse(fs.readFileSync(path.join(path.
   const ts = xc("timesheet", "--since=2020-01-01", "--write");
   assert.ok(ts.includes("Searched:") && ts.includes("Nothing to write"), ts);
   assert.ok(!fs.existsSync(path.join(ex, "experiments", "TIMESHEET.md")), "empty block written");
+  for (const g of ["4", "241", "x", "0", "30.5"]) assert.throws(() => xc("timesheet", "--since=2020-01-01", `--gap=${g}`), /--gap must be/);
+  assert.ok(xc("timesheet", "--since=2020-01-01", "--gap=5").includes("Gap rule (5 min)"));
+  // results: each experiment sees only its own runs
+  const runFor = (n, cost) => { const d = path.join(ex, "experiments", `risk-eval-${n}`); fs.mkdirSync(d); fs.writeFileSync(path.join(d, "results.json"), JSON.stringify({ meta: { experiment: n }, results: [{ arm: "on", run: 1, metrics: { cost_usd: cost } }] })); };
+  runFor("demo", 1.25); runFor("other", 7);
+  xc("new", "two");
+  const rd = (n) => { xc("results", n); const f = fs.readdirSync(path.join(ex, "experiments")).find((x) => x.endsWith(`-${n}-results.md`)); return fs.readFileSync(path.join(ex, "experiments", f), "utf8"); };
+  const r1 = rd("demo");
+  assert.ok(r1.includes("risk-eval-demo") && !r1.includes("risk-eval-other") && r1.includes("1 runs: 1 ok, 0 failed; 1.25 USD"), r1);
+  const r2 = rd("two");
+  assert.ok(r2.includes("(no runs recorded for this experiment yet)") && r2.includes("0 runs: 0 ok"), r2);
   const ws = path.join(tmp, "tsws"), wr = path.join(ws, "api");
   repo(wr, {}, ["x"]);
   fs.writeFileSync(path.join(ws, ".spec-driven.yml"), 'layout: multi-repo\nrepos:\n  - path: "api"\n');

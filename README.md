@@ -633,8 +633,8 @@ The honesty rules are built in:
 - **Append-only log.** `LOG.md` only gets new lines, in UTC. Nothing rewrites or reorders old lines.
 - **Human time only.** Time suggestions come only from messages you typed. Agent run time is never
   counted. Each row starts as `unconfirmed`, and existing rows are never edited.
-- **Failed runs are counted.** A failed run is re-run and left out of the counts, and the note says
-  how many were left out.
+- **Failed runs are re-run.** A failed run is re-run and left out of the counts. The results note
+  shows how many failed.
 - **No verdict from the tool.** The results note has empty slots for the reading. A person writes it.
 - **Evidence only.** The tool records what happened. It does not decide whether any claim or
   scheme applies to the work.

@@ -88,4 +88,13 @@ console.log("timesheet tests passed");
   assert.equal(x.gapRule[0].messages, 3);
   assert.ok(!JSON.stringify(x).includes(C));
 }
+{
+  // A zone-less time is UTC: the exclusive --until 09:20 leaves out the 09:20 message.
+  const pd = fs.mkdtempSync(path.join(os.tmpdir(), "tz-")), cd = path.join(pd, "p");
+  fs.mkdirSync(path.join(pd, claudeDirName(cd)), { recursive: true });
+  fs.writeFileSync(path.join(pd, claudeDirName(cd), "s.jsonl"), [user("09:00", "a"), user("09:20", "b")].map((r) => JSON.stringify(r)).join("\n") + "\n");
+  const n = (o) => suggest({ projectDirs: [cd], base: pd, gapMin: 30, ...o }).gapRule[0]?.messages;
+  assert.equal(n({ since: "2026-03-02T09:00", until: "2026-03-02T09:20" }), 1);
+  assert.equal(n({ since: "2026-03-02 09:00", until: "2026-03-02T09:21" }), 2);
+}
 console.log("timesheet source tests passed");

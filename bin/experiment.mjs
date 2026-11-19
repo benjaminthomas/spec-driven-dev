@@ -91,7 +91,10 @@ export function amend({ dir, name, reason, by, now = new Date() }) {
   if (field(text, "status") !== "approved") throw new Error(`"${name}" is not approved; nothing to amend`);
   if (!reason || !reason.trim()) throw new Error("amend needs --reason=\"…\"");
   by = cleanBy(by, "amend");
+  const ph = placeholders(text);
+  if (ph.length) throw new Error(`"${name}" still has unfilled placeholders: ${ph.slice(0, 5).join(", ")}`);
   const old = field(text, "sha256"), h = designHash(text);
+  if (h === old) throw new Error(`"${name}": nothing changed since approval`);
   const line = `amended: ${utcMinute(now)} by ${by}: ${reason.replace(/\s*\n\s*/g, " ")} (${old.slice(0, 12)} → ${h.slice(0, 12)})`;
   fs.writeFileSync(p, editBlock(text, (b) => setLine(b, "sha256", h) + "\n" + line));
   appendLog(dir, `design ${name} ${line}`, now);
@@ -113,12 +116,13 @@ export function resultsScaffold({ dir, name, ledgerRows = [], now = new Date() }
   const design = findDesign(dir, name), text = fs.readFileSync(design, "utf8");
   const out = path.join(dir, `${now.toISOString().slice(0, 10)}-${name}-results.md`);
   if (fs.existsSync(out)) throw new Error(`${out} already exists; not overwriting`);
-  const total = ledgerRows.reduce((s, r) => s + (Number(r.cost_usd) || 0), 0);
+  const cost = (rs) => rs.reduce((s, r) => s + (Number(r.cost_usd) || 0), 0);
+  const bad = ledgerRows.filter((r) => r.status === "failed"), good = ledgerRows.filter((r) => r.status !== "failed");
   const table = ledgerRows.length
     ? ["| run | model | arm | status | cost (USD) |", "|---|---|---|---|---|", ...ledgerRows.map((r) => `| ${r.run_dir} | ${r.model} | ${r.arm} | ${r.status} | ${(Number(r.cost_usd) || 0).toFixed(2)} |`)].join("\n")
-    : "(no runs in the ledger yet)";
+    : "(no runs recorded for this experiment yet)";
   const note = "<!-- written by a person; the tool never fills a verdict -->";
-  fs.writeFileSync(out, `# Results: ${name}\n\nDesign: [designs/${path.basename(design)}](designs/${path.basename(design)})\n\n${section(text, "Outcomes and rules")}\n\n${section(text, "Decision table")}\n\n## Runs and costs\n\n${table}\n\nTotal: ${ledgerRows.length} run(s), ${total.toFixed(2)} USD\n\n## Reading against the design\n\n${note}\n\n## Limits\n\n${note}\n`);
+  fs.writeFileSync(out, `# Results: ${name}\n\nDesign: [designs/${path.basename(design)}](designs/${path.basename(design)})\n\n${section(text, "Outcomes and rules")}\n\n${section(text, "Decision table")}\n\n## Runs and costs\n\n${table}\n\nTotals: ${ledgerRows.length} runs: ${good.length} ok, ${bad.length} failed; ${cost(ledgerRows).toFixed(2)} USD total (ok runs ${cost(good).toFixed(2)} USD, failed runs ${cost(bad).toFixed(2)} USD)\n\n## Reading against the design\n\n${note}\n\n## Limits\n\n${note}\n`);
   appendLog(dir, `results scaffold for ${name}`, now);
   return out;
 }

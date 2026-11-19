@@ -15,7 +15,7 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
 // Run A: string arm specs (pinned "A:off:opus", tiered "B:on:tiered"), one failed result, and a re-measure copy that must be ignored.
 const runA = "risk-eval-2026-11-12T10-00-00Z";
-write(`${runA}/results.json`, { meta: { repo: "/work/GitRisk", model: "sonnet", arms: ["A:off:opus", "B:on:tiered"] }, results: [
+write(`${runA}/results.json`, { meta: { repo: "/work/demo-repo", model: "sonnet", arms: ["A:off:opus", "B:on:tiered"] }, results: [
   { ticket: 0, arm: "A", run: 1, exit: 0, metrics: metrics({ cost_usd: 1.2, input_tokens: 100, output_tokens: 10, turns: 5 }) },
   { ticket: 0, arm: "B", run: 1, exit: 1, metrics: metrics({ cost_usd: 0.3, input_tokens: 50, output_tokens: 5, turns: 2, error: "exit 1" }) },
   { ticket: 1, arm: "A", run: 1, exit: 0, metrics: metrics({ cost_usd: 0.5, input_tokens: 40, output_tokens: 4, turns: 3 }) },
@@ -24,7 +24,7 @@ write(`${runA}/results-v2.json`, { meta: { model: "sonnet" }, results: [{ ticket
 
 // Run B: object arm specs, as risk-eval stores its parsed arms in results.json.
 const runB = "risk-eval-2026-11-13T09-30-00Z";
-write(`${runB}/results.json`, { meta: { repo: "/work/GitRisk", model: "sonnet", arms: [{ name: "on", risk: true, model: null }, { name: "off", risk: false, model: "opus" }] }, results: [
+write(`${runB}/results.json`, { meta: { experiment: "alpha", repo: "/work/demo-repo", model: "sonnet", arms: [{ name: "on", risk: true, model: null }, { name: "off", risk: false, model: "opus" }] }, results: [
   { ticket: 0, arm: "on", run: 1, exit: 0, metrics: metrics({ cost_usd: 0.4, input_tokens: 60, output_tokens: 6, turns: 4 }) },
   { ticket: 0, arm: "off", run: 1, exit: 0, metrics: metrics({ cost_usd: 0.6, input_tokens: 70, output_tokens: 7, turns: 4 }) },
 ] });
@@ -40,7 +40,8 @@ assert.deepEqual(skipped, [bad]);
 assert.deepEqual(rows.map((r) => `${r.arm}:${r.model}:${r.status}:${r.cost_usd}`), [
   "A:opus:ok:1.2", "A:opus:ok:0.5", "B:sonnet:failed:0.3", "off:opus:ok:0.6", "on:sonnet:ok:0.4",
 ]);
-assert.ok(rows.every((r) => r.repo === "GitRisk"));
+assert.ok(rows.every((r) => r.repo === "demo-repo"));
+assert.deepEqual(rows.map((r) => r.experiment), ["", "", "", "alpha", "alpha"]);
 
 // ledgerTotals: counts, sums by model and by day.
 const t = ledgerTotals(rows);
@@ -68,8 +69,8 @@ assert.equal(fs.readFileSync(second.path, "utf8"), bytes1);
 assert.deepEqual(second.totals.skipped, [bad]);
 const lines = bytes1.trimEnd().split("\n");
 assert.equal(lines.length, 6);
-assert.equal(lines[0], "run_dir\tmodel\trepo\tarm\trun\tstatus\tcost_usd\tinput_tokens\toutput_tokens\tturns");
-assert.equal(lines[1], [runA, "opus", "GitRisk", "A", 1, "ok", 1.2, 100, 10, 5].join("\t"));
+assert.equal(lines[0], "run_dir\tmodel\trepo\tarm\trun\tstatus\tcost_usd\tinput_tokens\toutput_tokens\tturns\texperiment");
+assert.equal(lines[1], [runA, "opus", "demo-repo", "A", 1, "ok", 1.2, 100, 10, 5, ""].join("\t"));
 
 // string and missing metrics are coerced
 write("coerce-2026-11-14T08-00-00Z/results.json", { meta: {}, results: [{ ticket: 0, run: 1, exit: 0, metrics: { cost_usd: "1.5", turns: "x" } }] });

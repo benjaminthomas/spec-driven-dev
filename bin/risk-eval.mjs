@@ -178,7 +178,7 @@ function report({ meta, results }) {
 }
 
 export async function riskEval(opts) {
-  const { repo, tickets, runs = 1, timeoutMin = 20, model = "sonnet", stages = ["investigate", "create"], claude = "claude", out, pluginDir, since, weights, configText = "", testCmd = "", riskFile = null } = opts;
+  const { repo, tickets, runs = 1, timeoutMin = 20, model = "sonnet", stages = ["investigate", "create"], claude = "claude", out, pluginDir, since, weights, configText = "", testCmd = "", riskFile = null, experiment = null } = opts;
   const arms = (opts.arms || ["on", "off"]).map((a) => (typeof a === "string" ? parseArm(a) : a));
   if (new Set(arms.map((a) => a.name)).size !== arms.length) throw new Error("Arm names must be unique");
   const implementing = stages.includes("implement");
@@ -198,7 +198,7 @@ export async function riskEval(opts) {
   const riskMd = riskFile ? fs.readFileSync(riskFile, "utf8") : riskMarkdown({ rows: scored.rows, repos: [{ name: path.basename(repo), head: scored.head, commits: scored.commits }], weights: w, since, top: 60 });
   fs.writeFileSync(path.join(dir, "risk.md"), riskMd);
   const meta = { started, repo, head: scored.head, risky: risky.size, tiers: `${tierCount("critical")} critical, ${tierCount("high")} high, ${tierCount("medium")} medium`, weights: w, model, stages, runs, arms, testCmd,
-    tickets: parsed.map((p) => p.text), culprits: parsed.map((p) => p.culprits), culpritScores, riskFile };
+    tickets: parsed.map((p) => p.text), culprits: parsed.map((p) => p.culprits), culpritScores, riskFile, experiment };
   const stageText = stages.map((s) => `spec-${s}`).join(", then ");
   const results = [];
   // A fresh clone of the snapshot, with the project's context copied in and node_modules linked (shortcut: no

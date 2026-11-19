@@ -51,7 +51,7 @@ const TOOLS = {
 // ---------- args & prompts ----------
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
-const opt = (n) => args.find((a) => a.startsWith(`--${n}=`))?.split("=")[1];
+const opt = (n) => args.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const command = args.find((a) => !a.startsWith("-")) || "install";
 const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "experiment", "setup", "ci", "team"].includes(command) || (command === "uninstall" && flag("yes"));
 const DIR = path.resolve(opt("dir") || process.cwd());
@@ -948,7 +948,7 @@ const EXP_USAGE = `Usage: spec-driven-dev experiment <subcommand>
   amend <name> --reason=… --by=…     record a change to an approved design
   log "<text>"                       append a line to LOG.md
   ledger                             rebuild cost-ledger.tsv from every run's results.json
-  timesheet --since=YYYY-MM-DD [--until=…] [--gap=30] [--category=…] [--write]
+  timesheet --since=YYYY-MM-DD [--until=… (exclusive)] [--gap=30 (5-240)] [--category=…] [--write]
                                      [--repos=a,b | --all-repos]  (default: experiments folder + this folder only)
   results <name>                     write a results scaffold (a person writes the verdict)
 Experiments folder: --experiments=<dir>, else experiments.dir in .spec-driven.yml, else ./experiments`;
@@ -996,8 +996,9 @@ function experiment() {
       dirs.push(hit.abs);
     }
     const searched = [...new Set(dirs.map((d) => path.resolve(d)))];
-    const gap = Number(opt("gap")) || 30;
-    const r = suggest({ projectDirs: searched, since: opt("since"), until: opt("until"), gapMin: gap });
+    const gap = opt("gap") === undefined ? 30 : Number(opt("gap"));
+    if (!Number.isInteger(gap) || gap < 5 || gap > 240) throw new Error("--gap must be a whole number of minutes from 5 to 240");
+    const r = suggest({ projectDirs: searched, since: opt("since"), until: opt("until"), gapMin: gap, base: path.join(HOME, ".claude", "projects") });
     console.log(`Searched: ${searched.join(", ")}`);
     const show = (label, list, h) => { console.log(`${label}: ${list.length} span(s), ${h.toFixed(1)} h`); for (const s of list) { console.log(`  ${new Date(s.start).toISOString().slice(0, 16)} – ${new Date(s.end).toISOString().slice(11, 16)} (${s.messages} messages)`); for (const [f, n] of Object.entries(s.sources)) console.log(`    from ${f}: ${n} messages`); } };
     show(`Gap rule (${gap} min)`, r.gapRule, r.totalGapH);
@@ -1007,12 +1008,7 @@ function experiment() {
     console.log("These are suggestions from your own messages only. Confirm or edit them; agent run time is never counted.");
   } else if (sub === "results") {
     findDesign(dir, needName());
-    let rows = fs.existsSync(dir) ? buildLedger(dir).rows : [];
-    const log = fs.existsSync(path.join(dir, "LOG.md")) ? fs.readFileSync(path.join(dir, "LOG.md"), "utf8").split("\n") : [];
-    const at = log.findIndex((l) => l.includes(`design ${name} `) && /approved/.test(l));
-    const after = at >= 0 ? log.slice(at).join("\n") : "";
-    const named = rows.filter((r) => after.includes(r.run_dir));
-    if (named.length) rows = named;
+    const rows = (fs.existsSync(dir) ? buildLedger(dir).rows : []).filter((r) => r.experiment === name);
     console.log(`✓ Results scaffold: ${resultsScaffold({ dir, name, ledgerRows: rows })}`);
   } else console.log(EXP_USAGE);
 }
@@ -1031,6 +1027,7 @@ async function riskEvalCmd() {
   }
   // The gate runs first so an unapproved or changed design spends nothing.
   const expName = opt("experiment"), expFolder = expDir(root, c);
+  if (expName && opt("out")) throw new Error("--out can't be used with --experiment: runs go to the experiment's folder");
   if (expName) {
     const g = check({ dir: expFolder, name: expName });
     if (!g.ok) throw new Error(`Experiment "${expName}" can't run: ${g.reason}`);
@@ -1051,7 +1048,7 @@ async function riskEvalCmd() {
   const arms = splitList(opt("arms") || "on,off");
   if (!arms.length) throw new Error("--arms must be on, off, on,off, or named arms like A:off:opus,B:on:tiered");
   console.log(`risk-eval${expName ? ` (experiment ${expName})` : ""}: ${tickets.length} ticket(s) × ${runs} run(s) × ${arms.length} arm(s) (${arms.join(", ")}) on ${root}`);
-  const { dir } = await riskEval({ repo, tickets, arms, timeoutMin: Number(opt("timeout")) || 20, runs, model: opt("model") || "sonnet", stages, claude, out: opt("out") ? path.resolve(DIR, opt("out")) : expName ? expFolder : path.resolve(DIR, "experiments"),
+  const { dir } = await riskEval({ experiment: expName || null, repo, tickets, arms, timeoutMin: Number(opt("timeout")) || 20, runs, model: opt("model") || "sonnet", stages, claude, out: opt("out") ? path.resolve(DIR, opt("out")) : expName ? expFolder : path.resolve(DIR, "experiments"),
     pluginDir: path.join(ROOT, "plugin"), since: c.risk?.since || "2 years ago", weights: c.risk?.weights, configText, testCmd: opt("test") || c.commands?.test || "", riskFile: opt("risk-file") ? path.resolve(DIR, opt("risk-file")) : null });
   console.log(`✓ Report: ${path.join(dir, "report.md")}`);
 }

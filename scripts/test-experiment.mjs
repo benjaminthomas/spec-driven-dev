@@ -60,6 +60,10 @@ const new12 = fs.readFileSync(p, "utf8").match(/sha256: (\w{12})/)[1];
 assert.notEqual(old12, new12);
 assert.ok(fs.readFileSync(p, "utf8").includes(`amended: 2026-11-19T07:51Z by Ann: added note (${old12} → ${new12})`));
 assert.ok(fs.readFileSync(path.join(dir, "LOG.md"), "utf8").includes(`(${old12} → ${new12})`));
+assert.throws(() => amend({ dir, name: "prompt-a", reason: "again", by: "Ann", now }), /nothing changed since approval/);
+fs.appendFileSync(p, "\nleft {a placeholder}\n");
+assert.throws(() => amend({ dir, name: "prompt-a", reason: "x", by: "Ann", now }), /unfilled placeholders/);
+fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace("\nleft {a placeholder}\n", ""));
 assert.throws(() => amend({ dir, name: "prompt-a", reason: "x", by: " ", now }), /by/);
 assert.throws(() => amend({ dir, name: "prompt-a", reason: "x", now }), /by/);
 assert.equal(check({ dir, name: "fb" }).ok, false);  // draft
@@ -96,13 +100,13 @@ assert.equal(after.trim().split("\n").filter((l) => l.startsWith("- ")).length, 
 assert.ok(after.includes("- 2026-11-19T07:51Z · two lines\n"));
 
 // resultsScaffold
-const rows = [{ run_dir: "r1", model: "m", arm: "a", status: "ok", cost_usd: "1.50" }, { run_dir: "r1", model: "m", arm: "b", status: "ok", cost_usd: 0.5 }];
+const rows = [{ run_dir: "r1", model: "m", arm: "a", status: "ok", cost_usd: "1.50" }, { run_dir: "r1", model: "m", arm: "b", status: "ok", cost_usd: 0.5 }, { run_dir: "r1", model: "m", arm: "b", status: "failed", cost_usd: 0.25 }];
 const rp = resultsScaffold({ dir, name: "prompt-a", ledgerRows: rows, now });
 assert.equal(path.basename(rp), "2026-11-19-prompt-a-results.md");
 const r = fs.readFileSync(rp, "utf8");
 assert.ok(r.includes("Pass if score >= 3.") && r.includes("| a | b |") && r.includes("2026-11-19-prompt-a.md"));
 assert.ok(r.includes("## Reading against the design") && r.includes("## Limits") && r.includes("<!-- written by a person; the tool never fills a verdict -->"));
-assert.ok(r.includes("2.00"));
+assert.ok(r.includes("3 runs: 2 ok, 1 failed; 2.25 USD total (ok runs 2.00 USD, failed runs 0.25 USD)"), r);
 assert.ok(!/works|fails/i.test(r.replace("Pass if score >= 3.", "")));
 assert.throws(() => resultsScaffold({ dir, name: "prompt-a", ledgerRows: rows, now }), /exists/);
 console.log("experiment: all tests passed");
