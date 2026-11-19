@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.23.0 — 2026-11-19
 - **Experiment mode.** New `spec-experiment` skill and `spec-driven-dev experiment` commands (`new`, `approve`, `check`, `amend`, `log`, `ledger`, `timesheet`, `results`), plus `risk-eval --experiment=<name>`.
 - A design is dated and hashed at approval. Runs refuse a design that is not approved or has changed. The log is append-only, the cost ledger is rebuilt from run results, and timesheet suggestions come only from your own typed messages.
 ## 1.22.8 — 2026-11-15
