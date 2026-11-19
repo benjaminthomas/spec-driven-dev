@@ -20,7 +20,7 @@ const mentions = (text, features) => {
 };
 // "STP-297", "stp-297" or the full folder name -> the folder, or null.
 export const resolveFeature = (arg, features) => features.find((f) => f === arg) || features.find((f) => aliases(f).some((a) => a.toLowerCase() === String(arg).toLowerCase())) || null;
-const readJsonl = (f) => {
+export const readJsonl = (f) => {
   try { return fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; }
 };
 // Text a person typed, or the arguments of a Skill call: these say which feature the work is about.
