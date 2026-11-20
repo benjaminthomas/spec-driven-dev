@@ -11,6 +11,7 @@
 //   spec-driven-dev doctor          check .spec-driven.yml against the real repos (exit 1 on problems)
 //   spec-driven-dev status          list specs with unfinished work and each one's "Resume here" next step
 //   spec-driven-dev context         print specs/CONTEXT.md; --areas=billing,api prints only those area files
+//   spec-driven-dev scope <path…>  say whether each path is inside the configured repos/packages (--json); spec-capture uses it
 //   spec-driven-dev usage [STP-123] models and tokens a feature used, from Claude Code's session files (--summary  --json)
 //   spec-driven-dev risk            GitRisk: score files from git history into specs/context/risk.md (--files=a,b  --json  --top=N  --since=…  --dependents=<json: file → count of call sites in other services>)
 //   spec-driven-dev settings        switch features from a menu (GitRisk, run-through, sharing); or --risk=on|off --after-approval=… --share=all|memory|none
@@ -31,6 +32,7 @@ import { SHARE_MODES, shareState, planShare, shareTitle } from "./share.mjs";
 import { featureUsage, summary as usageSummary, table as usageTable, resolveFeature, claudeDirName, totals as usageTotals } from "./usage.mjs";
 import { appendLog, newDesign, findDesign, approve, check, amend, resultsScaffold } from "./experiment.mjs";
 import { buildLedger, writeLedger } from "./ledger.mjs";
+import { scopeOf } from "./scope.mjs";
 import { suggest, timesheetRows, appendTimesheet } from "./timesheet.mjs";
 import { mergeConfig, overrides, splitConfig, dumpYaml, TEAM_HEADER, PERSONAL_HEADER, teamFileFor, readIf } from "./team.mjs";
 
@@ -53,7 +55,7 @@ const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n) => args.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const command = args.find((a) => !a.startsWith("-")) || "install";
-const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "experiment", "setup", "ci", "team"].includes(command) || (command === "uninstall" && flag("yes"));
+const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "experiment", "setup", "ci", "team", "scope"].includes(command) || (command === "uninstall" && flag("yes"));
 const DIR = path.resolve(opt("dir") || process.cwd());
 
 // Colour only for a person at a terminal; pipes, CI and NO_COLOR get plain text (and the tests stay plain).
@@ -875,6 +877,16 @@ function loadConfig() {
   return { file, root: file ? path.dirname(file) : gitTop(DIR), c: file ? readConfig(file) : {} };
 }
 
+function scope() {
+  const { file, root, c } = loadConfig();
+  if (!file) throw new Error('No .spec-driven.yml here or above. In your AI tool, say "run spec-setup".');
+  const paths = args.filter((a) => !a.startsWith("--")).slice(1);
+  if (!paths.length) throw new Error("Use: spec-driven-dev scope <path…> [--json]");
+  const res = scopeOf(paths, { layout: c.layout || "single", root, repos: c.repos || [], specsDir: c.specs_dir || "specs", cwd: DIR, home: HOME });
+  if (flag("json")) console.log(JSON.stringify(res, null, 2));
+  else for (const r of res) console.log(r.in ? `in ${r.repo} ${r.path}` : `out ${r.path} (${r.reason})`);
+}
+
 // ---------- usage: models and tokens per feature ----------
 function usage() {
   const { file, root, c } = loadConfig();
@@ -1330,6 +1342,7 @@ try {
   else if (command === "status") status();
   else if (command === "context") context();
   else if (command === "risk") risk();
+  else if (command === "scope") scope();
   else if (command === "usage") usage();
   else if (command === "settings") await settings();
   else if (command === "uninstall") await uninstall();

@@ -49,9 +49,10 @@ issues before proceeding — do not skip or ignore failures.
 
 Iterate until every check passes cleanly. Only then move to the next step.
 
-### Step 2b: Update project context (spec work only)
+### Step 2b: Update project context
 
-Skip this step unless the changes belong to a spec (`{specs_dir}/{feature}/` exists for this work).
+- **Spec work** (`{specs_dir}/{feature}/` exists for this work): do items 1–4 below.
+- **Other work**: skip items 1, 2 and 4. Do item 3 (GitRisk). Then, if `{specs_dir}/CONTEXT.md` exists and this session found something lasting (a bug's cause, a convention, a pitfall, where something lives) that isn't in the context yet, suggest: "This session found things worth keeping. Run spec-capture first to save them to project context?" If the user says yes, run spec-capture, then continue the checkpoint after it (its changes go in the separate specs repo and are committed there by that repo's own checkpoint). Don't capture without asking.
 
 1. Overwrite the README's **Resume here** (`Stage: committed`, `Next: spec-ship`). Write
    `Last commit: this checkpoint (git log -1)`, because the commit's hash doesn't exist yet and
