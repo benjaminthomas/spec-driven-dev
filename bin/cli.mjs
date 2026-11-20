@@ -880,7 +880,7 @@ function loadConfig() {
 function scope() {
   const { file, root, c } = loadConfig();
   if (!file) throw new Error('No .spec-driven.yml here or above. In your AI tool, say "run spec-setup".');
-  const paths = args.filter((a) => !a.startsWith("--")).slice(1);
+  const paths = args.slice(args.indexOf("scope") + 1).filter((a) => !a.startsWith("-"));
   if (!paths.length) throw new Error("Use: spec-driven-dev scope <path…> [--json]");
   const res = scopeOf(paths, { layout: c.layout || "single", root, repos: c.repos || [], specsDir: c.specs_dir || "specs", cwd: DIR, home: HOME });
   if (flag("json")) console.log(JSON.stringify(res, null, 2));

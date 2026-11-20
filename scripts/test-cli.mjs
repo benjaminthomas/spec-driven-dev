@@ -664,6 +664,25 @@ assert.equal(cli("--version").trim(), JSON.parse(fs.readFileSync(path.join(path.
   assert.ok(cli("experiment", "timesheet", "--since=2020-01-01", "--repos=api", `--dir=${wr}`).includes("Searched:"));
 }
 
+// 30. scope: paths after the command, flags anywhere, specs folder out, no config or no paths fail loudly
+{
+  const sc = path.join(tmp, "scope");
+  repo(sc, {}, ["x"]);
+  fs.writeFileSync(path.join(sc, ".spec-driven.yml"), "version: 1\nlayout: single\n");
+  fs.mkdirSync(path.join(sc, "src"));
+  fs.writeFileSync(path.join(sc, "src/a.js"), "export {}\n");
+  const scj = (...a) => JSON.parse(cli("scope", ...a, "--json", `--dir=${sc}`));
+  const both = scj("src/a.js", "specs/x.md");
+  assert.equal(both[0].in, true, JSON.stringify(both));
+  assert.deepEqual(both[1], { path: "specs/x.md", in: false, reason: "specs folder" });
+  assert.deepEqual(JSON.parse(cli("-y", "scope", "src/a.js", "--json", `--dir=${sc}`)).map((r) => r.path), ["src/a.js"], "flag before the command");
+  assert.deepEqual(JSON.parse(cli("scope", "-y", "src/a.js", "--json", `--dir=${sc}`)).map((r) => r.path), ["src/a.js"], "flag after the command");
+  assert.throws(() => cli("scope", `--dir=${sc}`), /Use: spec-driven-dev scope/);
+  const noCfg = path.join(tmp, "noconfig");
+  fs.mkdirSync(noCfg);
+  assert.throws(() => cli("scope", "src/a.js", `--dir=${noCfg}`), /run spec-setup/);
+}
+
 // 11. bad input fails loudly
 assert.throws(() => cli("--yes", "--tools=nope", "--no-setup", `--dir=${single}`));
 
