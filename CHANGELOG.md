@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.24.0 — 2026-11-20
 - **Context capture from chat.** New `spec-capture` skill saves what a chat found out (a bug's cause, a convention, a pitfall) into `specs/CONTEXT.md` and the matching `context/<area>.md`, after you say yes, then refreshes GitRisk. It saves only confirmed findings about the repos or packages in `.spec-driven.yml`, and never commits.
 - `spec-driven-dev scope <path…> [--json]` says whether each path is inside a configured repo or package. The specs folder is always out.
 - `spec-checkpoint` on work that was not part of a spec now re-runs GitRisk and suggests `spec-capture`.
