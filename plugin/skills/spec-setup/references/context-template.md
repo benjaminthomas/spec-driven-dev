@@ -57,7 +57,8 @@ Project: existing · audited at a1b2c3d (2026-11-10) · graph: none
 
 <!-- risk:start (written by spec-driven-dev risk; don't edit) -->
 ## Risk hotspots
-GitRisk on 2026-11-10: 0 critical · 8 high · 30 medium. Full table: context/risk.md (regenerate: spec-driven-dev risk).
+Updated 2026-11-10
+0 critical · 8 high · 30 medium. Full table: context/risk.md (regenerate: spec-driven-dev risk).
 - `app/services/billing.ts` 61.7 high
 <!-- risk:end -->
 ```
