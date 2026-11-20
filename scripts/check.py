@@ -11,6 +11,7 @@ STAGES = {  # README table order and stage labels
     "spec-setup": "0 · configure", "spec-investigate": "1 · understand", "spec-create": "2 · plan", "spec-implement": "3 · build",
     "spec-verify": "4 · prove", "spec-review": "5 · review", "spec-checkpoint": "6 · commit", "spec-ship": "7 · PR",
     "generative-seo": "standalone", "spec-experiment": "standalone",
+    "spec-capture": "standalone",
 }
 errors = []
 read = lambda p: open(os.path.join(ROOT, p), encoding="utf8").read()

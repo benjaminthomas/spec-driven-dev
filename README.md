@@ -9,7 +9,7 @@ without guessing.** It first investigates the problem, then writes a plan you ap
 in parallel with tests and review, then checks the real running app, and finally commits and opens
 the PR.
 
-It's a set of ten [Agent Skills](https://agentskills.io), plain Markdown instruction files that
+It's a set of eleven [Agent Skills](https://agentskills.io), plain Markdown instruction files that
 AI coding tools load on demand. It works with Claude Code, Codex CLI, Cursor, OpenCode, and Google Antigravity,
 in any language or framework, and in a single repo, a monorepo, or several repos that change
 together, even when those repos live in different folders. To set it up, run
@@ -24,6 +24,7 @@ together, even when those repos live in different folders. To set it up, run
 - [Project setup: your team's rules](#project-setup-your-teams-rules)
 - [How the workflow fits together](#how-the-workflow-fits-together)
 - [The skills, one by one](#the-skills-one-by-one)
+- [Capture from chat](#capture-from-chat)
 - [Experiment mode](#experiment-mode)
 - [What ends up in your repo](#what-ends-up-in-your-repo)
 - [Safety rails](#safety-rails)
@@ -600,6 +601,37 @@ answers. See `plugin/skills/generative-seo/SKILL.md`.
 This one isn't part of the workflow either. It helps you test whether a change to your agent
 workflow really helps, with the rules fixed before the first run. See [Experiment mode](#experiment-mode).
 
+### Bonus: `spec-capture`, save a chat's findings
+
+This one isn't part of the workflow either. It saves what a chat found out into the project memory,
+for work that was not a spec. See [Capture from chat](#capture-from-chat).
+
+---
+
+## Capture from chat
+
+Some work happens outside a spec: a bug hunt, a quick investigation, a question about how a service
+works. The findings then live only in the chat, and the next session starts from nothing.
+
+At the end of that work, say "capture this" or "save what we learned". The `spec-capture` skill
+lists what it would save and waits for your yes. It saves only confirmed findings. It writes them to
+`specs/CONTEXT.md` and the matching `specs/context/<area>.md`, then refreshes GitRisk if it is on. It never
+commits. Run `spec-checkpoint` when you are ready.
+
+It saves findings only about the repos or packages listed in `.spec-driven.yml`. Which paths count
+depends on your layout:
+
+| Layout | In scope | Out of scope |
+|---|---|---|
+| Single repo | Any file in the project | The specs folder |
+| Monorepo | Files in a listed package, and files directly in the root (such as `package.json`) | Other folders, and the specs folder |
+| Multi-repo | Files in a listed repo | Other folders, and the specs folder |
+
+To check a path, run `spec-driven-dev scope <path…>`. Add `--json` for machine-readable output.
+
+For work that was not part of a spec, `spec-checkpoint` re-runs GitRisk. If the session found
+something worth keeping, it suggests `spec-capture`.
+
 ---
 
 ## Experiment mode
@@ -802,6 +834,7 @@ spec-driven-dev ci --notify                       # GitHub Actions: refresh GitR
 spec-driven-dev uninstall                         # remove the skills, plugin and cache (--all: settings too)
 spec-driven-dev risk                              # GitRisk: score files from git history → specs/context/risk.md
 spec-driven-dev usage STP-123                     # models and tokens a feature used (--summary, --json)
+spec-driven-dev scope src/app.ts                  # is this path in a configured repo or package? (--json)
 spec-driven-dev risk-eval --tickets=tickets.md    # compare agent behaviour with the risk signal on vs off
                                                   #   (--runs=3 --arms=on --timeout=20 --model=sonnet)
 spec-driven-dev --help                            # show all of the above
@@ -871,7 +904,7 @@ session's model for deep tasks instead of running them on a light one. Details p
 
 ### Fallback: MCP server (for tools without Agent Skills support)
 
-If your tool supports MCP but not Agent Skills, `mcp-server/` serves the same ten skills as MCP
+If your tool supports MCP but not Agent Skills, `mcp-server/` serves the same eleven skills as MCP
 tools. It reads `plugin/skills/` directly, so there's nothing to keep in sync.
 
 ```bash
@@ -914,6 +947,7 @@ plugin, the npx download cache), then removes it after one confirmation. Your ot
 | `spec-checkpoint` | ✅ | ✅ | ✅ | ✅ | ✅ | Plain git plus your repo's own check commands |
 | `spec-ship` | ✅ | ✅ | ✅ | ✅ | ✅ | git plus the GitHub CLI (`gh`) |
 | `generative-seo` | ✅ | ✅ | ✅ | ✅ | ✅ | Web search and writing files |
+| `spec-capture` | ✅ | ✅ | ✅ | ✅ | ✅ | Writes files; uses the `spec-driven-dev` CLI for `scope` and GitRisk |
 
 ⚠️ = works, but one step depends on a capability your tool might not have. The skill tells you and
 skips that step rather than failing.
@@ -930,13 +964,14 @@ skips that step rather than failing.
 | `spec-implement` | 3 · build | 334 | 2,872 | 4 |
 | `spec-verify` | 4 · prove | 171 | 1,673 | 1 |
 | `spec-review` | 5 · review | 179 | 1,817 | 1 |
-| `spec-checkpoint` | 6 · commit | 140 | 1,168 | 0 |
+| `spec-checkpoint` | 6 · commit | 141 | 1,251 | 0 |
 | `spec-ship` | 7 · PR | 256 | 1,683 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
 | `spec-experiment` | standalone | 123 | 1,148 | 2 |
-| **Total** | | **2,374** | **21,476** | **28** |
+| `spec-capture` | standalone | 114 | 921 | 0 |
+| **Total** | | **2,489** | **22,480** | **28** |
 
-- **10** skills: **1** setup + **7** workflow stages + **2** standalone
+- **11** skills: **1** setup + **7** workflow stages + **3** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback
 - **3** layouts: single repo, monorepo, multi-repo
 - **1** npm package, `@benjaminthomas/spec-driven-dev`, plus the Claude Code plugin `ticket-to-pr` and an MCP fallback

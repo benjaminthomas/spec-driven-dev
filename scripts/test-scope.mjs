@@ -18,6 +18,8 @@ assert.equal(one("specs/x.md", sc).reason, "specs folder");
 assert.equal(one("../other/x", sc).in, false);
 assert.deepEqual(scopeOf(["b", "../z", "a"], sc).map((r) => r.path), ["b", "../z", "a"]);
 assert.equal(one('"src/q.js"', sc).in, true); // quotes stripped
+assert.deepEqual(one("", sc), { path: "", in: false, reason: "empty path" });
+assert.deepEqual(one("   ", sc), { path: "   ", in: false, reason: "empty path" });
 
 // monorepo
 const m = mk("mono"); mk("mono/apps/web"); mk("mono/packages/core"); mk("mono/apps/admin");

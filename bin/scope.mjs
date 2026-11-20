@@ -24,6 +24,7 @@ export function scopeOf(paths, { layout, root, repos = [], specsDir = "specs", c
     || (layout === "monorepo" && path.dirname(p) === rootR ? { name: "(workspace root)" } : null);
   return paths.map((input) => {
     const clean = String(input).trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+    if (!clean) return { path: input, in: false, reason: "empty path" }; // else it resolves to cwd and comes back in
     const p = real(path.resolve(cwd, expand(clean)));
     if (inside(p, specs)) return { path: input, in: false, reason: "specs folder" };
     let r = hit(p);
