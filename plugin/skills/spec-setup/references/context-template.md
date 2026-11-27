@@ -16,8 +16,8 @@ and flags paths that no longer exist.
 
 - **Only what the code can't tell you quickly:** decisions and their reasons, conventions, places
   that are off-limits, pitfalls, product intent. Don't paste code. Point to it as `path:line`.
-- **Every entry gets a date and a source:** `(2026-11-10, spec stp-123)`, `(audit, a1b2c3d)`, or
-  `(you told me)`.
+- **Every entry gets a date and a source:** `(2026-11-10, spec stp-123)`, `(audit, a1b2c3d)`,
+  `(you told me)`, or `(recommended, accepted)` for an accepted recommendation.
 - **Add at the end of a section.** Don't reorder or reformat what's already there. The start of the
   file then stays the same, and the host's prompt cache can reuse it.
 - **Over the limit?** Merge duplicates. Move anything superseded or older than about a year to

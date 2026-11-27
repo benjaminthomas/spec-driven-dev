@@ -38,7 +38,7 @@ tracked files), mention once: "Optional: graphify (`uv tool install graphifyy`) 
 navigation cheaper on big repos." Record the answer as `context.graph: off` if they decline, so you
 never ask again.
 
-## 3. Discovery questions (one round)
+## 3. Discovery questions (one round, existing projects only)
 
 Show the draft map first. Give it a **Source** column and fill it on every line: **detected**
 with the file or command it came from (`AGENTS.md:12`, `git log`), or **guess**. One note for the
@@ -59,8 +59,11 @@ Anything they skip stays out. Don't guess to fill gaps.
 
 ## 2b. New project: record intent
 
-There's nothing to audit. Ask about the intended stack, conventions, and architecture choices, and
-save them as the first entries under **Conventions** and **Decisions**, marked `(you told me)`.
+There's nothing to audit. Follow `stack-advisor.md` in this folder: offer a researched
+recommendation, or save the stack the user names, marked `(you told me)`. Then ask about any other
+conventions and architecture choices not covered, saved as `(you told me)`. The advisor's gather
+already covers the product description, so ask only the remaining section 3 questions that apply
+(off-limits areas, rules in people's heads, direction), and never repeat anything already asked.
 
 ## 4. Write and record
 

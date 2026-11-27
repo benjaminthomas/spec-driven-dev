@@ -253,8 +253,10 @@ for the rest.
 
 Skip if `{specs_dir}/CONTEXT.md` already exists (offer a refresh instead, see `references/audit.md`).
 
-1. Read `references/audit.md` and follow it: a shallow audit for an existing project, or the
-   intended stack and conventions for a new one. One round of questions, no more.
+1. Read `references/audit.md` and follow it: a shallow audit for an existing project, or, for a new
+   one, the stack advisor in `references/stack-advisor.md` (a researched recommendation from the
+   user's plan and budget, or the stack they name). One round of questions for an existing project,
+   no more.
 2. Write `{specs_dir}/CONTEXT.md` (and any area files) using `references/context-template.md`.
    Keep the index to 60 lines and area files to 150.
 3. **Apply the sharing choice.** Show the exact `.gitignore` lines that will be replaced or added,
