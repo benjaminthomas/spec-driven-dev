@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Stack advisor for new projects.** On a new project, spec-setup now offers to recommend a stack from your plan and budget, with current versions and costs checked on the web when available, and one or two alternatives. Nothing is saved until you confirm; choosing your own stack skips the research.
+
 ## 1.24.0 — 2026-11-20
 - **Context capture from chat.** New `spec-capture` skill saves what a chat found out (a bug's cause, a convention, a pitfall) into `specs/CONTEXT.md` and the matching `context/<area>.md`, after you say yes, then refreshes GitRisk. It saves only confirmed findings about the repos or packages in `.spec-driven.yml`, and never commits.
 - `spec-driven-dev scope <path…> [--json]` says whether each path is inside a configured repo or package. The specs folder is always out.

@@ -267,8 +267,9 @@ commit and file counts. Then "run spec-setup" in your AI tool builds the project
 - **Existing project:** a shallow audit using cheap commands (folder sizes, manifests, CI, busy areas
   from git log, your README/CLAUDE.md/ADRs), then one round of questions the code can't answer
   (what the product does, off-limits areas, fragile spots, where it's heading, unwritten rules).
-- **New project:** it asks about the stack and conventions you want and saves them as the first
-  decisions.
+- **New project:** it offers a stack advisor. Describe the plan and budget, and it recommends one
+  stack with one or two alternatives, checking current versions and costs on the web when the AI tool
+  can search. Nothing is saved until you confirm. If you already know your stack, just name it.
 
 Everything is kept small on purpose, because loading context costs tokens:
 
@@ -435,10 +436,10 @@ Results go to `experiments/` with the transcripts, and every run, including fail
 
 **What it does:** see [Project setup](#project-setup-your-teams-rules). It writes `.spec-driven.yml`, then
 builds the [project memory](#project-memory-so-context-isnt-lost-between-sessions-and-features): a
-shallow audit and one round of questions for an existing repo, or your intended stack and conventions
-for a new one, saved to `specs/CONTEXT.md`. It adds a one-line pointer to `CLAUDE.md`/`AGENTS.md`
-only if you say yes (in a multi-repo workspace, offered for every repo at once). It also adds repos
-to the workspace later ("add X to the workspace"). No branches, commits, or code.
+shallow audit and one round of questions for an existing repo, or, for a new one, a stack recommendation from your plan and budget (researched on the web
+where available) or the stack you name, saved to `specs/CONTEXT.md` once you confirm. It adds a
+one-line pointer to `CLAUDE.md`/`AGENTS.md` only if you say yes (in a multi-repo workspace, offered
+for every repo at once). It also adds repos to the workspace later ("add X to the workspace"). No branches, commits, or code.
 
 ### 1. `spec-investigate`: understand before planning
 
