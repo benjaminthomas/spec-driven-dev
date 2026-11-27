@@ -38,7 +38,7 @@ tracked files), mention once: "Optional: graphify (`uv tool install graphifyy`) 
 navigation cheaper on big repos." Record the answer as `context.graph: off` if they decline, so you
 never ask again.
 
-## 3. Discovery questions (one round, existing projects only)
+## 3. Discovery questions (one round; on new projects only the questions 2b names)
 
 Show the draft map first. Give it a **Source** column and fill it on every line: **detected**
 with the file or command it came from (`AGENTS.md:12`, `git log`), or **guess**. One note for the
@@ -61,17 +61,20 @@ Anything they skip stays out. Don't guess to fill gaps.
 
 There's nothing to audit. Follow `stack-advisor.md` in this folder: offer a researched
 recommendation, or save the stack the user names, marked `(you told me)`. Then ask about any other
-conventions and architecture choices not covered, saved as `(you told me)`. The advisor's gather
-already covers the product description, so ask only the remaining section 3 questions that apply
-(off-limits areas, rules in people's heads, direction), and never repeat anything already asked.
+conventions and architecture choices not covered, saved as `(you told me)`. Ask the product question
+(what it does, who uses it) unless the advisor's gather already got a description. Then ask the
+remaining section 3 questions that apply (off-limits areas, rules in people's heads, direction),
+and never repeat anything already asked.
 
 ## 4. Write and record
 
-- Write `CONTEXT.md` from `context-template.md`, within 60 lines. Create an area file only where
-  you learned more than fits in one line. Most areas start with none.
+- Write `CONTEXT.md` from `context-template.md`, within 60 lines. On a new project, include the
+  stack Decisions and Conventions lines and the Areas row that `stack-advisor.md` held back.
+  Create an area file only where you learned more than fits in one line. Most areas start with none.
 - Put the audited commit on the index's header line (`audited at <short sha> (<date>)`).
 - Never write secrets. Ask before saving sensitive business details.
-- Report: the file path, the number of areas, and what was skipped.
+- Report: the file path, the number of areas, and what was skipped. On a new project this also
+  carries the stack advisor's report.
 
 ## Refresh (re-running the audit)
 

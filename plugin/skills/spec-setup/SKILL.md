@@ -5,7 +5,7 @@ description: >
   the answers to .spec-driven.yml — project layout (single repo, monorepo, or multiple repos),
   issue tracker, base branch, PR target, branch naming, commit style, and the lint/typecheck/test/
   build/dev commands. It also builds the project's memory: for an existing repo a shallow audit
-  plus one round of questions, for a new one the intended stack and conventions, saved to a small
+  plus one round of questions, for a new one a stack recommendation from the plan and budget, or the stack they name, saved to a small
   specs/CONTEXT.md that later skills load cheaply. Use when the user says "set up spec-driven",
   "configure the pipeline", "spec-setup", "audit this repo", "refresh the project context",
   "change our branch rules", "turn GitRisk on/off", "turn on run-through", or when any other spec-* skill finds no .spec-driven.yml or no
