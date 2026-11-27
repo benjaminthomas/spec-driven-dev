@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.25.0 — 2026-11-27
 - **Stack advisor for new projects.** On a new project, spec-setup now offers to recommend a stack from your plan and budget, with current versions and costs checked on the web when available, and one or two alternatives. Nothing is saved until you confirm; choosing your own stack skips the research.
 
 ## 1.24.0 — 2026-11-20
