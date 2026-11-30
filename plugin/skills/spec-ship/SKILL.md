@@ -189,6 +189,13 @@ Generate the PR title and body from the unpushed commits:
   way to identify itself.
 - **Build report** (when the branch belongs to a spec and `usage.report` is `all` or `pr`; the
   default is `all`): a `## Built with spec-driven-dev` section, see below.
+- **How to review** (when the branch belongs to a spec and `{specs_dir}/{feature}/walkthrough.md`
+  exists): a `## How to review` section with the first 5 items of its **Read in this order** list
+  and its whole **Needs human eyes** list, then one line `Full guide: specs/{feature}/walkthrough.md`
+  when the specs folder is pushed with the code (`git ls-files --error-unmatch` on the file succeeds),
+  otherwise `Full guide: ask the author`. If its `**Change:**` sha and the branch's HEAD sha
+  don't match (compare the shorter as a prefix of the longer), add `(guide written for <sha>; later commits not covered)`. No
+  walkthrough.md: leave the section out and don't mention it.
 
 **The build report.** Totals only: never prompts, code, file contents or customer data.
 1. Run `spec-driven-dev usage <feature> --summary` (or `npx -y @benjaminthomas/spec-driven-dev …`).
@@ -206,6 +213,9 @@ Generate the PR title and body from the unpushed commits:
 gh pr create --base {default_branch} --head {branch_name} --title "{title}" --body "$(cat <<'EOF'
 ## Summary
 {2-4 bullet points}
+
+## How to review
+{from walkthrough.md, if any}
 
 ## Built with spec-driven-dev
 {build report, if any}
