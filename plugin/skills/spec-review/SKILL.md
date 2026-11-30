@@ -83,7 +83,7 @@ review on a weaker model than the code was written with misses things.
    put the score in any finding on them. New files show as tier `new`: review them at standard care,
    or at the tier of the high or critical file they connect to. When risk is `off`, skip this and
    don't mention it.
-4. **Run the checks.**4. **Run the checks.** Run `commands.lint`, `typecheck`, and `test` once if verify didn't just run
+4. **Run the checks.** Run `commands.lint`, `typecheck`, and `test` once if verify didn't just run
    them on this exact commit. A failing check is a blocker.
 
 **Verify every finding before reporting it.** Re-read the code around it and ask "what concrete

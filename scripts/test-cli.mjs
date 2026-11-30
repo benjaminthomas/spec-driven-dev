@@ -360,7 +360,7 @@ assert.ok(cli("setup", `--dir=${hand}`).includes("For scripts and CI") && !fs.ex
 // 19. sharing: detect the current state, never change it under --yes, switch modes cleanly, and handle multi-repo
 const sh2 = path.join(tmp, "share");
 repo(sh2, {}, ["x"]);
-fs.writeFileSync(path.join(sh2, ".gitignore"), "node_modules/\nspecs/\n.env\n");     // like soreto-shopify today
+fs.writeFileSync(path.join(sh2, ".gitignore"), "node_modules/\nspecs/\n.env\n");     // like shop-storefront today
 const ign = (rel) => { try { execFileSync("git", ["check-ignore", "--no-index", rel], { cwd: sh2, stdio: "pipe" }); return true; } catch { return false; } };
 let so2 = cli("setup", "--yes", `--dir=${sh2}`);
 assert.ok(so2.includes("currently makes specs: keep everything local"), so2);

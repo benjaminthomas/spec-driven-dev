@@ -72,9 +72,9 @@ The workspace config lists only the repos cloned here. If the ticket or the evid
 repo that isn't listed (its name in the ticket, an API or package it owns, a `team-repos.yml` role
 that matches), **stop before concluding** and say so plainly:
 
-> This ticket also touches **reverb-react** (the merchant dashboard), which isn't on this machine.
-> Clone it: `git clone <url from team-repos.yml> <workspace>/reverb-react`, then say "add
-> reverb-react to the workspace" and investigate again. Or I can carry on and mark that part UNKNOWN.
+> This ticket also touches **shop-web** (the merchant dashboard), which isn't on this machine.
+> Clone it: `git clone <url from team-repos.yml> <workspace>/shop-web`, then say "add
+> shop-web to the workspace" and investigate again. Or I can carry on and mark that part UNKNOWN.
 
 Never present a cross-repo change as complete when part of it lives in a repo you couldn't read.
 

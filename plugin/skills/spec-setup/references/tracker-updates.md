@@ -71,7 +71,7 @@ values. Example:
 > **Verified (spec-driven-dev)**: 11 of 12 acceptance criteria pass.
 > - ✓ R1 discount applies at checkout (dev store, order #1043)
 > - ✗ R4 email copy: still shows the old text (screenshot in verification-report.md)
-> Spec: `soreto-specs/STP-123/`
+> Spec: `team-specs/STP-123/`
 
 ## Failure and fallback
 

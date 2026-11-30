@@ -44,7 +44,7 @@ the answers to `.spec-driven.yml` (keys: `layout`, `repos`, `tracker`, `git`, `c
 - Where requirements.md numbers its criteria (R1…), group the checklist by requirement and report
   pass/fail per requirement number.
 - Append each failure and how you confirmed it to `log.md`. When you finish, overwrite
-  **Resume here** (`Verified X/Y`, `Next: spec-checkpoint`, or what to fix first).
+  **Resume here** (`Verified X/Y`, `Next: spec-review`, or what to fix first).
 
 ## When there's no spec folder
 

@@ -735,7 +735,7 @@ function doctor() {
   if (!fs.existsSync(specs)) notes.push(`${c.specs_dir || "specs"}/ doesn't exist yet — created on first spec`);
   if (c.context?.project && !["new", "existing"].includes(c.context.project)) problems.push(`context.project "${c.context.project}" must be new or existing`);
   if (c.context?.graph && !["auto", "off"].includes(c.context.graph)) problems.push(`context.graph "${c.context.graph}" must be auto or off`);
-  // Multi-repo context names paths from the workspace folder (soreto-shopify/app/) or from inside a repo (app/).
+  // Multi-repo context names paths from the workspace folder (shop-storefront/app/) or from inside a repo (app/).
   const repoRoots = c.layout === "multi-repo" ? [root, ...(c.repos || []).map((r) => path.resolve(root, expandHome(r.path)))] : [root];
   checkContext(specs, c.specs_dir || "specs", repoRoots, problems, notes);
   // The team's repo list (in the specs location) vs the repos on this machine.

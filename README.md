@@ -81,7 +81,7 @@ and you can change any answer as you go. It asks how the project is organised (o
 or several repos that change together), your tracker, branches and commit style, where specs live
 and whether your team shares them, then looks through the code and saves the project memory
 ([details below](#project-setup-your-teams-rules)). If Claude Code or Codex is installed, the
-installer asks "Open Claude Code in soreto-shopify to set up your project?" (with your folder's name)
+installer asks "Open Claude Code in shop-storefront to set up your project?" (with your folder's name)
 and opens it with "run spec-setup" already typed in. If you've used Claude Code in that folder
 before, that one question offers the choice directly: "Yes, in a new session", "Yes, continue my
 last session", "Yes, pick a session to resume", or "No". Codex always opens a new session for now.
@@ -167,7 +167,7 @@ before it writes the file. If any skill finds no config, it runs this setup firs
 | What it asks | Detected from | Example answer |
 |---|---|---|
 | How the project is organised | git repos and workspace files (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `go.work`, …). A Shopify app's `extensions/` count as one app | `single`, `monorepo`, or `multi-repo` |
-| *multi-repo:* which repos you work on | each repo's purpose, evidence of how it connects to this one (env vars, API calls, docs), your recent commits, and `team-repos.yml`; it recommends a selection with reasons | `soreto-shopify, reverb-backend` |
+| *multi-repo:* which repos you work on | each repo's purpose, evidence of how it connects to this one (env vars, API calls, docs), your recent commits, and `team-repos.yml`; it recommends a selection with reasons | `shop-storefront, shop-api` |
 | *multi-repo:* where specs live | (you choose) | a dedicated specs repo, a code repo, or this machine only |
 | Issue tracker | ticket keys in branch names and commits (`STP-123`, `#482`, `AB#4512`, `CU-86a1…`, `sc-1234`), and GitLab from the remote | Jira, key `STP` |
 | Base branch / PR target | default branch, `staging`/`develop`, recent PR targets | `staging` |
@@ -197,7 +197,7 @@ every team repo with its git URL, so setup offers them, `doctor` shows which are
 the clone command), and an investigation stops and says so when a ticket needs a repo that isn't on
 this machine.
 
-**Adding a repo later.** Say "add reverb-react to the workspace". For each repo named, setup first
+**Adding a repo later.** Say "add shop-web to the workspace". For each repo named, setup first
 says whether it's already in the workspace (nothing changes), in the team's list but not cloned here
 (it offers the clone), not found, or new. Only a new repo is audited: it gets its areas in
 `CONTEXT.md`, a fresh GitRisk score, the pointer offer and a `doctor` run.
@@ -213,7 +213,7 @@ in the specs repo**, which is committed with the specs. Each person's own `.spec
 where their repos are on that machine and personal preferences. A colleague clones the specs repo and
 the code repos they work on, then says "run spec-setup": it finds the team's setup, offers **Join**, and
 asks only which of the team's repos they have. No audit, no convention questions, and nothing shared
-changes. From a terminal: `spec-driven-dev setup --join=../soreto-specs`. Changing a team rule is an
+changes. From a terminal: `spec-driven-dev setup --join=../team-specs`. Changing a team rule is an
 edit to `team.yml` and a commit, and anything set in your own file overrides it for you only (`doctor`
 lists those overrides). An existing setup can be converted with `spec-driven-dev team init`; it
 backs up your old file first, and `--fresh` skips the backup when setup wrote the file in the same
@@ -449,7 +449,7 @@ The flow is:
 
 What it keeps: a failing test written before the fix, `spec-verify`, `spec-review`, and the spec folder with its log. So `spec-walkthrough` and `spec-escapes` still work on a quick change. It stops at the first failure.
 
-If the change grows past a limit, `spec-quick` stops and moves it to the full pipeline in the same folder. It never pushes. Run `spec-ship` yourself when you are happy.
+If the change grows past a limit, `spec-quick` stops and offers to move it to the full pipeline in the same folder (the move needs your yes). It never pushes. Run `spec-ship` yourself when you are happy.
 
 ---
 
@@ -841,7 +841,7 @@ folder. If the project uses npm (it has a `package-lock.json`), delete those lin
 run `pnpm dlx @benjaminthomas/spec-driven-dev` instead.
 
 **Setup thought my repo was a monorepo (or a single repo).**
-Tell it in the chat: "this is one repo that works with reverb-backend". A Shopify app's
+Tell it in the chat: "this is one repo that works with shop-api". A Shopify app's
 `extensions/` folder is treated as part of one app from 1.13.0.
 
 **Can I skip stages?**
@@ -1040,7 +1040,7 @@ skips that step rather than failing.
 | `spec-create` | 2 · plan | 200 | 1,905 | 6 |
 | `spec-implement` | 3 · build | 336 | 2,913 | 4 |
 | `spec-verify` | 4 · prove | 173 | 1,715 | 1 |
-| `spec-review` | 5 · review | 183 | 1,871 | 1 |
+| `spec-review` | 5 · review | 183 | 1,868 | 1 |
 | `spec-checkpoint` | 6 · commit | 141 | 1,251 | 0 |
 | `spec-ship` | 7 · PR | 267 | 1,849 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
@@ -1048,8 +1048,8 @@ skips that step rather than failing.
 | `spec-capture` | standalone | 114 | 921 | 0 |
 | `spec-walkthrough` | standalone | 184 | 1,698 | 1 |
 | `spec-escapes` | standalone | 154 | 1,366 | 1 |
-| `spec-quick` | quick lane | 78 | 812 | 1 |
-| **Total** | | **2,930** | **26,847** | **32** |
+| `spec-quick` | quick lane | 82 | 1,179 | 1 |
+| **Total** | | **2,934** | **27,211** | **32** |
 
 - **14** skills: **1** setup + **7** workflow stages + **1** quick lane + **5** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback

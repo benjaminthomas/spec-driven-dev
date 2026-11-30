@@ -115,16 +115,16 @@ context:
                                 # Change with: spec-driven-dev settings --share=…
 
 specs_dir: specs                # where specs/<feature>/ folders go (relative to this file).
-                                # Multi-repo teams: a dedicated specs repo (e.g. soreto-specs) everyone clones.
+                                # Multi-repo teams: a dedicated specs repo (e.g. team-specs) everyone clones.
 
 # {specs_dir}/team-repos.yml — every repo the team works across, shared with the specs. Each developer's
 # .spec-driven.yml lists only the repos they have; setup offers the rest with their clone commands.
 # repos:
-#   - name: reverb-backend
-#     url: git@github.com:acme/reverb-backend.git
+#   - name: shop-api
+#     url: git@github.com:acme/shop-api.git
 #     role: REST API and workers
-#   - name: reverb-react
-#     url: git@github.com:acme/reverb-react.git
+#   - name: shop-web
+#     url: git@github.com:acme/shop-web.git
 #     role: merchant dashboard
 
 # Experiment mode (spec-driven-dev experiment …): designs, run ledger, timesheet suggestions.

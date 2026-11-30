@@ -32,6 +32,7 @@
 ## Test
 
 - `path/to/test` — {the behaviour it pins down; fails before the fix}
+  (no test command: `none: no test command; verify checks the criteria`)
 
 ## Lane check
 

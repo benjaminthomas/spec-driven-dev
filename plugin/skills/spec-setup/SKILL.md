@@ -43,7 +43,7 @@ Before detecting anything, look for a team setup someone already shared: a folde
 (or in the workspace folder) containing `team.yml` or `team-repos.yml`, or a specs repo the user
 names (a path, or a git URL to clone). If you find one, say so with what it is, and ask with a menu:
 
-> Found your team's setup in ~/Projects/soreto-specs: 5 repos, Jira STP, branches from staging.
+> Found your team's setup in ~/Projects/team-specs: 5 repos, Jira STP, branches from staging.
 > `Join it (Recommended)`: use the team's rules; I'll only ask which of its repos you have here.
 > `Set up separately`: ignore it and answer everything yourself.
 
@@ -73,7 +73,7 @@ Read, don't guess. Collect a draft of every field in `references/config-template
      change together with other repos (for example a backend)?" A yes means `multi-repo`.
    - Not inside a git repo, but sibling folders are git repos → candidate `multi-repo`.
    - **Choosing the repos is a required question for `multi-repo`, never a detection.** Someone new
-     doesn't know what `soreto-melissa` is, so never show bare folder names. Follow
+     doesn't know what `shop-admin` is, so never show bare folder names. Follow
      `references/repo-picker.md`: say what each candidate repo is, show evidence of how it connects
      to the current repo, note whether the user commits to it, and recommend a selection with a
      reason per repo. Ask once, and don't write the config until they've answered. Always also
@@ -204,7 +204,7 @@ one code repo, or this machine only).
 made, and detection can be wrong, so confirm them. Four questions, the detected value first with its
 evidence in the description, then the common alternatives:
 - **Base branch** (work starts from): e.g. `staging (Recommended)`: "16 of the last 20 merged PRs";
-  `main`; `develop`. In multi-repo, say which repos differ ("staging; soreto-cms has none, uses main").
+  `main`; `develop`. In multi-repo, say which repos differ ("staging; shop-cms has none, uses main").
 - **PR target**: usually the same as the base branch.
 - **Branch names**: e.g. `STP-123 (Recommended)` (bare ticket id, seen in recent branches);
   `feat/STP-123-short-name`; `feat/short-name`.
@@ -276,7 +276,7 @@ Skip if `{specs_dir}/CONTEXT.md` already exists (offer a refresh instead, see `r
    - Skip repos that already have a line mentioning `CONTEXT.md`. It's committed with each repo, so
      teammates get it when they pull, and nobody adds it twice.
    Add it only on a yes, and never commit. Each repo is its own commit; list them in the report, in
-   that repo's commit style and onto its base branch (e.g. `git -C reverb-backend commit -m "STP-123:
+   that repo's commit style and onto its base branch (e.g. `git -C shop-api commit -m "STP-123:
    point AI tools to the project memory" AGENTS.md`). If a repo is on a feature branch, say the edit
    is there and suggest committing it on its own so it doesn't ride along in that PR.
 6. Re-run `npx -y @benjaminthomas/spec-driven-dev doctor` if available. It checks the size limits
@@ -301,7 +301,7 @@ keep every other line and comment, and confirm in one sentence. Don't re-run dis
 | "change our branch rules", "use main for PRs" (when `team.yml` exists) | edit `team.yml`, since it's a team rule, and remind them to commit it; only change `.spec-driven.yml` if they say it's just for them |
 | "stop updating Jira", "don't comment on tickets", "update Jira without asking" | `tracker.updates: off` / `on` (default `ask`), in `team.yml` when it exists; see `references/tracker-updates.md` |
 | "our statuses are To Do / Doing / Code Review" | `tracker.statuses.start` / `.review`, from the project's real transitions |
-| "add reverb-react to the workspace", "I also work on X" | check each named repo first and say what you found, per repo: **already in the workspace** (change nothing for it), **in `team-repos.yml` but not cloned here** (offer the `git clone`), **not found** (ask for its path), or **new**. For new ones: add under `repos:` and to `team-repos.yml` if new to the team, audit only that repo and add its areas to `CONTEXT.md` (Step 4), re-run `spec-driven-dev risk`, offer the pointer line for it (Step 4, item 5), then `doctor` |
+| "add shop-web to the workspace", "I also work on X" | check each named repo first and say what you found, per repo: **already in the workspace** (change nothing for it), **in `team-repos.yml` but not cloned here** (offer the `git clone`), **not found** (ask for its path), or **new**. For new ones: add under `repos:` and to `team-repos.yml` if new to the team, audit only that repo and add its areas to `CONTEXT.md` (Step 4), re-run `spec-driven-dev risk`, offer the pointer line for it (Step 4, item 5), then `doctor` |
 | "share the specs with the team", "keep specs local", "share only the project memory" | `context.share: all / none / memory`: show the `.gitignore` change, then run `spec-driven-dev settings --share=…` on a yes |
 
 Reply with what changed and what it means, for example: "GitRisk is now off. Investigations, plans
