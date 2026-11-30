@@ -12,6 +12,7 @@
 //   spec-driven-dev status          list specs with unfinished work and each one's "Resume here" next step
 //   spec-driven-dev context         print specs/CONTEXT.md; --areas=billing,api prints only those area files
 //   spec-driven-dev scope <path…>  say whether each path is inside the configured repos/packages (--json); spec-capture uses it
+//   spec-driven-dev escapes <fix-sha…>  trace a bug fix to the commits and specs that introduced the lines it changed (--json --repo=<path>); spec-escapes uses it
 //   spec-driven-dev usage [STP-123] models and tokens a feature used, from Claude Code's session files (--summary  --json)
 //   spec-driven-dev risk            GitRisk: score files from git history into specs/context/risk.md (--files=a,b  --json  --top=N  --since=…  --dependents=<json: file → count of call sites in other services>)
 //   spec-driven-dev settings        switch features from a menu (GitRisk, run-through, sharing); or --risk=on|off --after-approval=… --share=all|memory|none
@@ -33,6 +34,7 @@ import { featureUsage, summary as usageSummary, table as usageTable, resolveFeat
 import { appendLog, newDesign, findDesign, approve, check, amend, resultsScaffold } from "./experiment.mjs";
 import { buildLedger, writeLedger } from "./ledger.mjs";
 import { scopeOf } from "./scope.mjs";
+import { traceFixes, escapesText } from "./escapes.mjs";
 import { suggest, timesheetRows, appendTimesheet } from "./timesheet.mjs";
 import { mergeConfig, overrides, splitConfig, dumpYaml, TEAM_HEADER, PERSONAL_HEADER, teamFileFor, readIf } from "./team.mjs";
 
@@ -55,7 +57,7 @@ const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n) => args.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const command = args.find((a) => !a.startsWith("-")) || "install";
-const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "experiment", "setup", "ci", "team", "scope"].includes(command) || (command === "uninstall" && flag("yes"));
+const YES = flag("yes") || flag("y") || !process.stdin.isTTY || ["doctor", "status", "context", "risk", "risk-eval", "experiment", "setup", "ci", "team", "scope", "escapes"].includes(command) || (command === "uninstall" && flag("yes"));
 const DIR = path.resolve(opt("dir") || process.cwd());
 
 // Colour only for a person at a terminal; pipes, CI and NO_COLOR get plain text (and the tests stay plain).
@@ -887,6 +889,14 @@ function scope() {
   else for (const r of res) console.log(r.in ? `in ${r.repo} ${r.path}` : `out ${r.path} (${r.reason})`);
 }
 
+function escapes() {
+  const { root, c } = loadConfig(); // works with no config: root is then the git top
+  const shas = args.slice(args.indexOf("escapes") + 1).filter((a) => !a.startsWith("-"));
+  if (!shas.length) throw new Error("Use: spec-driven-dev escapes <fix-sha…> [--json] [--repo=<path>]");
+  const res = traceFixes(path.resolve(DIR, opt("repo") || root), shas, { specsDir: path.resolve(root, c.specs_dir || "specs") });
+  console.log(flag("json") ? JSON.stringify(res, null, 2) : escapesText(res));
+}
+
 // ---------- usage: models and tokens per feature ----------
 function usage() {
   const { file, root, c } = loadConfig();
@@ -1343,6 +1353,7 @@ try {
   else if (command === "context") context();
   else if (command === "risk") risk();
   else if (command === "scope") scope();
+  else if (command === "escapes") escapes();
   else if (command === "usage") usage();
   else if (command === "settings") await settings();
   else if (command === "uninstall") await uninstall();
