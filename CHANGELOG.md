@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Review walkthrough.** New `spec-walkthrough` skill writes a short reading guide for the person reviewing a finished change: what to read first and why, which code delivers each requirement, what verify and review already proved (with evidence links), and what still needs human eyes. Every line comes from the spec's saved files and git, not the agent's memory. Works on any branch or PR without a spec.
+- `spec-ship` adds a `## How to review` section to the PR body when the guide exists, and `spec-review` mentions it after a clean review.
+
 ## 1.25.0 — 2026-11-27
 - **Stack advisor for new projects.** On a new project, spec-setup now offers to recommend a stack from your plan and budget, with current versions and costs checked on the web when available, and one or two alternatives. Nothing is saved until you confirm; choosing your own stack skips the research.
 

@@ -25,6 +25,7 @@ together, even when those repos live in different folders. To set it up, run
 - [How the workflow fits together](#how-the-workflow-fits-together)
 - [The skills, one by one](#the-skills-one-by-one)
 - [Capture from chat](#capture-from-chat)
+- [Review walkthrough](#review-walkthrough)
 - [Experiment mode](#experiment-mode)
 - [What ends up in your repo](#what-ends-up-in-your-repo)
 - [Safety rails](#safety-rails)
@@ -607,6 +608,10 @@ workflow really helps, with the rules fixed before the first run. See [Experimen
 This one isn't part of the workflow either. It saves what a chat found out into the project memory,
 for work that was not a spec. See [Capture from chat](#capture-from-chat).
 
+### Bonus: `spec-walkthrough`, a guide for the reviewer
+
+This one isn't part of the workflow either. After spec-review, it writes a short guide for the person approving the change: what to read first, which code delivers each requirement, what the pipeline already proved, and what still needs human eyes. See [Review walkthrough](#review-walkthrough).
+
 ---
 
 ## Capture from chat
@@ -632,6 +637,20 @@ To check a path, run `spec-driven-dev scope <path…>`. Add `--json` for machine
 
 For work that was not part of a spec, `spec-checkpoint` re-runs GitRisk. If the session found
 something worth keeping, it suggests `spec-capture`.
+
+---
+
+## Review walkthrough
+
+After `spec-review` passes, ask for a reading guide. `spec-walkthrough` writes it for the person who will approve the change. It says what to read first and why, which code delivers each requirement, what verify and review already proved, and what still needs human eyes.
+
+Every line comes from a saved file or from git: the spec's requirements, the verification report, the review, the log, the risk scores and the diff. Each line names its source so you can check it. The skill does not use the agent's memory of building the change.
+
+The guide fits on one screen. The rest of the reading order is grouped, for example "12 test files, skim".
+
+It works on any branch, commit range or pull request. Without a spec, it says there was no spec, and the reading order comes from the diff alone.
+
+`spec-ship` adds a short form to the PR body under `## How to review`, when the guide exists. Nothing is posted to a PR without your yes on the exact text.
 
 ---
 
@@ -949,6 +968,7 @@ plugin, the npx download cache), then removes it after one confirmation. Your ot
 | `spec-ship` | ✅ | ✅ | ✅ | ✅ | ✅ | git plus the GitHub CLI (`gh`) |
 | `generative-seo` | ✅ | ✅ | ✅ | ✅ | ✅ | Web search and writing files |
 | `spec-capture` | ✅ | ✅ | ✅ | ✅ | ✅ | Writes files; uses the `spec-driven-dev` CLI for `scope` and GitRisk |
+| `spec-walkthrough` | ✅ | ✅ | ✅ | ✅ | ✅ | git diff, or `gh` pull requests; risk scores via the `spec-driven-dev` CLI when GitRisk is on |
 
 ⚠️ = works, but one step depends on a capability your tool might not have. The skill tells you and
 skips that step rather than failing.
@@ -964,15 +984,16 @@ skips that step rather than failing.
 | `spec-create` | 2 · plan | 198 | 1,806 | 6 |
 | `spec-implement` | 3 · build | 334 | 2,872 | 4 |
 | `spec-verify` | 4 · prove | 171 | 1,673 | 1 |
-| `spec-review` | 5 · review | 179 | 1,817 | 1 |
+| `spec-review` | 5 · review | 183 | 1,850 | 1 |
 | `spec-checkpoint` | 6 · commit | 141 | 1,251 | 0 |
-| `spec-ship` | 7 · PR | 256 | 1,683 | 0 |
+| `spec-ship` | 7 · PR | 266 | 1,797 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
 | `spec-experiment` | standalone | 123 | 1,148 | 2 |
 | `spec-capture` | standalone | 114 | 921 | 0 |
-| **Total** | | **2,491** | **22,506** | **29** |
+| `spec-walkthrough` | standalone | 167 | 1,419 | 1 |
+| **Total** | | **2,672** | **24,072** | **30** |
 
-- **11** skills: **1** setup + **7** workflow stages + **3** standalone
+- **12** skills: **1** setup + **7** workflow stages + **4** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback
 - **3** layouts: single repo, monorepo, multi-repo
 - **1** npm package, `@benjaminthomas/spec-driven-dev`, plus the Claude Code plugin `ticket-to-pr` and an MCP fallback
