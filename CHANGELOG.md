@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased
-- **Escaped bugs.** New `spec-escapes` skill traces a bug that was fixed after shipping back to the commits and spec that introduced it, names the pipeline stage that missed it (spec, tests, verify, review, or outside the pipeline) from that spec's saved files, proposes one rule for the project context (saved after a yes), and keeps an index. "spec-escapes report" shows which stage misses most. No author names anywhere.
+## 1.27.0 — 2026-11-30
+- **Escaped bugs.** New `spec-escapes` skill traces a bug that was fixed after shipping back to the commits and spec that introduced it, names the pipeline stage that missed it (spec, tests, verify, review, or outside the pipeline) from that spec's saved files, proposes one rule for the project context (saved after a yes), and keeps an index. "spec-escapes report" shows which stage misses most. Fixes the pipeline itself caught before shipping are not counted as escapes. No author names anywhere.
 - `spec-driven-dev escapes <fix-sha…> [--json] [--repo=<path>]` blames the lines a fix changed and matches the introducing commits to spec folders.
 
 ## 1.26.0 — 2026-11-30
