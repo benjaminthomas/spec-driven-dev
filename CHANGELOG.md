@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Escaped bugs.** New `spec-escapes` skill traces a bug that was fixed after shipping back to the commits and spec that introduced it, names the pipeline stage that missed it (spec, tests, verify, review, or outside the pipeline) from that spec's saved files, proposes one rule for the project context (saved after a yes), and keeps an index. "spec-escapes report" shows which stage misses most. No author names anywhere.
+- `spec-driven-dev escapes <fix-sha…> [--json] [--repo=<path>]` blames the lines a fix changed and matches the introducing commits to spec folders.
+
 ## 1.26.0 — 2026-11-30
 - **Review walkthrough.** New `spec-walkthrough` skill writes a short reading guide for the person reviewing a finished change: what to read first and why, which code delivers each requirement, what verify and review already proved (with evidence links), and what still needs human eyes. Every line comes from the spec's saved files and git, not the agent's memory. Works on any branch or PR without a spec.
 - `spec-ship` adds a `## How to review` section to the PR body when the guide exists, and `spec-review` suggests running it after spec-checkpoint, before spec-ship.

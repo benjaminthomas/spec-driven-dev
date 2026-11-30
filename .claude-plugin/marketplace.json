@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "ticket-to-pr",
-      "description": "Spec-driven feature pipeline (spec-setup / spec-investigate / spec-create / spec-implement / spec-verify / spec-review / spec-checkpoint / spec-ship) + generative-seo, a portable SEO/GEO skill for any project, + spec-experiment, pre-registered experiments with a cost ledger, + spec-capture, which saves findings from a chat into the project memory, + spec-walkthrough, a reading guide for the human reviewer of a finished change.",
+      "description": "Spec-driven feature pipeline (spec-setup / spec-investigate / spec-create / spec-implement / spec-verify / spec-review / spec-checkpoint / spec-ship) + generative-seo, a portable SEO/GEO skill for any project, + spec-experiment, pre-registered experiments with a cost ledger, + spec-capture, which saves findings from a chat into the project memory, + spec-walkthrough, a reading guide for the human reviewer of a finished change, + spec-escapes, which traces a shipped bug to the pipeline stage that missed it.",
       "source": "./plugin",
       "category": "productivity"
     }

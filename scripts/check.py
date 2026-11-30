@@ -13,6 +13,7 @@ STAGES = {  # README table order and stage labels
     "generative-seo": "standalone", "spec-experiment": "standalone",
     "spec-capture": "standalone",
     "spec-walkthrough": "standalone",
+    "spec-escapes": "standalone",
 }
 errors = []
 read = lambda p: open(os.path.join(ROOT, p), encoding="utf8").read()

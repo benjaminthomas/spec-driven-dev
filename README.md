@@ -26,6 +26,7 @@ together, even when those repos live in different folders. To set it up, run
 - [The skills, one by one](#the-skills-one-by-one)
 - [Capture from chat](#capture-from-chat)
 - [Review walkthrough](#review-walkthrough)
+- [Escaped bugs](#escaped-bugs)
 - [Experiment mode](#experiment-mode)
 - [What ends up in your repo](#what-ends-up-in-your-repo)
 - [Safety rails](#safety-rails)
@@ -612,6 +613,10 @@ for work that was not a spec. See [Capture from chat](#capture-from-chat).
 
 This one isn't part of the workflow either. After spec-checkpoint, before spec-ship, it writes a short guide for the person approving the change: what to read first, which code delivers each requirement, what the pipeline already proved, and what still needs human eyes. See [Review walkthrough](#review-walkthrough).
 
+### Bonus: `spec-escapes`, learn from bugs that got through
+
+This one isn't part of the workflow either. After a bug fix ships, it finds the spec that let the bug through and the stage that missed it, then proposes one rule to stop the same kind of miss. See [Escaped bugs](#escaped-bugs).
+
 ---
 
 ## Capture from chat
@@ -651,6 +656,29 @@ The guide fits on one screen. The rest of the reading order is grouped, for exam
 It works on any branch, commit range or pull request. Without a spec, it says there was no spec, and the reading order comes from the diff alone.
 
 `spec-ship` adds a short form to the PR body under `## How to review`, when the guide exists. Nothing is posted to a PR without your yes on the exact text.
+
+---
+
+## Escaped bugs
+
+A bug got through anyway. Run this after the bug is fixed. `spec-escapes` finds the commit and spec that let it in, and the stage that missed it.
+
+Give it the fix commit, a PR, or a ticket key. The `spec-driven-dev escapes <fix-sha>` command blames the lines the fix changed and finds the spec that shipped them. Files it cannot blame are listed as skipped.
+
+The skill then names the stage that missed it, from that spec's saved files:
+
+| Stage | Meaning |
+|---|---|
+| `spec` | The spec never asked for the behaviour. |
+| `tests` | A task asked for it, but its tests missed the failing case. |
+| `verify` | Verify covered it, but passed it or skipped it without a failing input. |
+| `review` | Review saw the code and did not flag it. |
+| `unknown` | The saved files cannot tell. |
+| `outside-pipeline` | The commit has no spec. |
+
+It proposes one rule for the project context. The rule is saved only after you say yes. Records go in the spec's `escapes.md`, and one row goes in the index at `specs/context/escapes.md`. Run "spec-escapes report" to see which stage misses most.
+
+The process is blameless. No author names appear anywhere.
 
 ---
 
@@ -855,6 +883,7 @@ spec-driven-dev uninstall                         # remove the skills, plugin an
 spec-driven-dev risk                              # GitRisk: score files from git history → specs/context/risk.md
 spec-driven-dev usage STP-123                     # models and tokens a feature used (--summary, --json)
 spec-driven-dev scope src/app.ts                  # is this path in a configured repo or package? (--json)
+spec-driven-dev escapes a1b2c3d                   # which commits and spec introduced the lines a bug fix changed (--json, --repo=<path>)
 spec-driven-dev risk-eval --tickets=tickets.md    # compare agent behaviour with the risk signal on vs off
                                                   #   (--runs=3 --arms=on --timeout=20 --model=sonnet)
 spec-driven-dev --help                            # show all of the above
@@ -969,6 +998,7 @@ plugin, the npx download cache), then removes it after one confirmation. Your ot
 | `generative-seo` | ✅ | ✅ | ✅ | ✅ | ✅ | Web search and writing files |
 | `spec-capture` | ✅ | ✅ | ✅ | ✅ | ✅ | Writes files; uses the `spec-driven-dev` CLI for `scope` and GitRisk |
 | `spec-walkthrough` | ✅ | ✅ | ✅ | ✅ | ✅ | git diff, or `gh` pull requests; risk scores via the `spec-driven-dev` CLI when GitRisk is on |
+| `spec-escapes` | ✅ | ✅ | ✅ | ✅ | ✅ | git and the `spec-driven-dev` CLI; `gh` only to read a PR |
 
 ⚠️ = works, but one step depends on a capability your tool might not have. The skill tells you and
 skips that step rather than failing.
@@ -991,9 +1021,10 @@ skips that step rather than failing.
 | `spec-experiment` | standalone | 123 | 1,148 | 2 |
 | `spec-capture` | standalone | 114 | 921 | 0 |
 | `spec-walkthrough` | standalone | 184 | 1,689 | 1 |
-| **Total** | | **2,690** | **24,400** | **30** |
+| `spec-escapes` | standalone | 135 | 1,120 | 1 |
+| **Total** | | **2,825** | **25,520** | **31** |
 
-- **12** skills: **1** setup + **7** workflow stages + **4** standalone
+- **13** skills: **1** setup + **7** workflow stages + **5** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback
 - **3** layouts: single repo, monorepo, multi-repo
 - **1** npm package, `@benjaminthomas/spec-driven-dev`, plus the Claude Code plugin `ticket-to-pr` and an MCP fallback
