@@ -23,6 +23,7 @@ together, even when those repos live in different folders. To set it up, run
 - [Quick start (5 minutes)](#quick-start-5-minutes)
 - [Project setup: your team's rules](#project-setup-your-teams-rules)
 - [How the workflow fits together](#how-the-workflow-fits-together)
+- [Quick lane](#quick-lane)
 - [The skills, one by one](#the-skills-one-by-one)
 - [Capture from chat](#capture-from-chat)
 - [Review walkthrough](#review-walkthrough)
@@ -426,7 +427,29 @@ Results go to `experiments/` with the transcripts, and every run, including fail
 - **Every stage leaves a way back in.** Each one updates the spec's **Resume here** block and adds
   to its `log.md`, so a new or compacted session continues from about 10 lines, not the chat history.
 - **Stages can be skipped.** For new projects with nothing to investigate, start at `spec-create`.
-  For a quick fix, use only `spec-checkpoint` and `spec-ship`.
+  For a small, low-risk fix, use the [quick lane](#quick-lane) (`spec-quick`).
+
+---
+
+## Quick lane
+
+Use `spec-quick` for a small, low-risk change, such as a typo in a message, a wrong default or a one-line bug. It skips investigation and the task files. It keeps the checks that matter.
+
+It first checks that the change fits the lane. All five limits must hold:
+
+- At most 3 files change, not counting tests.
+- No change to stored data (a schema, a migration or existing records).
+- No change to auth, permissions, secrets, payments or personal data.
+- No change to a public contract (an API, an event or a shared type).
+- No high or critical GitRisk file, when GitRisk is on.
+
+The flow is:
+
+`check lane → short spec → approve → test first → fix → verify → review → checkpoint → ship`
+
+What it keeps: a failing test written before the fix, `spec-verify`, `spec-review`, and the spec folder with its log. So `spec-walkthrough` and `spec-escapes` still work on a quick change. It stops at the first failure.
+
+If the change grows past a limit, `spec-quick` stops and moves it to the full pipeline in the same folder. It never pushes. Run `spec-ship` yourself when you are happy.
 
 ---
 
@@ -1001,6 +1024,7 @@ plugin, the npx download cache), then removes it after one confirmation. Your ot
 | `spec-capture` | ✅ | ✅ | ✅ | ✅ | ✅ | Writes files; uses the `spec-driven-dev` CLI for `scope` and GitRisk |
 | `spec-walkthrough` | ✅ | ✅ | ✅ | ✅ | ✅ | git diff, or `gh` pull requests; risk scores via the `spec-driven-dev` CLI when GitRisk is on |
 | `spec-escapes` | ✅ | ✅ | ✅ | ✅ | ✅ | git and the `spec-driven-dev` CLI; `gh` only to read a PR |
+| `spec-quick` | ✅ | ✅ | ✅ | ✅ | ✅ | Runs in one session; uses the repo's own test command |
 
 ⚠️ = works, but one step depends on a capability your tool might not have. The skill tells you and
 skips that step rather than failing.
@@ -1012,21 +1036,22 @@ skips that step rather than failing.
 | Skill | Stage | SKILL.md lines | Words | Supporting files |
 |---|---|---:|---:|---:|
 | `spec-setup` | 0 · configure | 325 | 3,657 | 7 |
-| `spec-investigate` | 1 · understand | 395 | 3,469 | 1 |
-| `spec-create` | 2 · plan | 198 | 1,806 | 6 |
-| `spec-implement` | 3 · build | 334 | 2,872 | 4 |
-| `spec-verify` | 4 · prove | 171 | 1,673 | 1 |
-| `spec-review` | 5 · review | 183 | 1,856 | 1 |
+| `spec-investigate` | 1 · understand | 397 | 3,532 | 1 |
+| `spec-create` | 2 · plan | 200 | 1,905 | 6 |
+| `spec-implement` | 3 · build | 336 | 2,913 | 4 |
+| `spec-verify` | 4 · prove | 173 | 1,715 | 1 |
+| `spec-review` | 5 · review | 183 | 1,871 | 1 |
 | `spec-checkpoint` | 6 · commit | 141 | 1,251 | 0 |
 | `spec-ship` | 7 · PR | 267 | 1,849 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
 | `spec-experiment` | standalone | 123 | 1,148 | 2 |
 | `spec-capture` | standalone | 114 | 921 | 0 |
-| `spec-walkthrough` | standalone | 184 | 1,689 | 1 |
-| `spec-escapes` | standalone | 152 | 1,338 | 1 |
-| **Total** | | **2,842** | **25,738** | **31** |
+| `spec-walkthrough` | standalone | 184 | 1,698 | 1 |
+| `spec-escapes` | standalone | 154 | 1,366 | 1 |
+| `spec-quick` | quick lane | 78 | 812 | 1 |
+| **Total** | | **2,930** | **26,847** | **32** |
 
-- **13** skills: **1** setup + **7** workflow stages + **5** standalone
+- **14** skills: **1** setup + **7** workflow stages + **1** quick lane + **5** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback
 - **3** layouts: single repo, monorepo, multi-repo
 - **1** npm package, `@benjaminthomas/spec-driven-dev`, plus the Claude Code plugin `ticket-to-pr` and an MCP fallback

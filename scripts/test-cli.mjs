@@ -449,7 +449,7 @@ const ucli = (...a) => execFileSync("node", [CLI, ...a], { env: { ...process.env
 ucli("--yes", "--global", "--no-setup", "--tools=cursor,codex", `--dir=${un}`);
 ucli("setup", "--yes", `--dir=${un}`);
 let uo = ucli("uninstall", `--dir=${un}`);
-assert.ok(uo.includes("13 skills in") && uo.includes("npx download cache") && uo.includes("Nothing removed") && uo.includes("Kept: your settings file"), uo);
+assert.ok(uo.includes("14 skills in") && uo.includes("npx download cache") && uo.includes("Nothing removed") && uo.includes("Kept: your settings file"), uo);
 assert.ok(fs.existsSync(path.join(unHome, ".cursor/skills/spec-setup/SKILL.md")), "listing must not delete");
 uo = ucli("uninstall", "--yes", `--dir=${un}`);
 assert.ok(!fs.existsSync(path.join(unHome, ".cursor/skills/spec-setup")) && !fs.existsSync(path.join(unHome, ".agents/skills/spec-create")), uo);

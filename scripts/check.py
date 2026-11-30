@@ -14,6 +14,7 @@ STAGES = {  # README table order and stage labels
     "spec-capture": "standalone",
     "spec-walkthrough": "standalone",
     "spec-escapes": "standalone",
+    "spec-quick": "quick lane",
 }
 errors = []
 read = lambda p: open(os.path.join(ROOT, p), encoding="utf8").read()

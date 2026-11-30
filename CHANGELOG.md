@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Quick lane.** New `spec-quick` skill for small, low-risk changes: checks the change fits (at most 3 non-test files; no data, auth, payment, personal-data or public API change; no high-risk file), writes a short spec, writes a failing test first, makes the fix, then runs verify, review and checkpoint, stopping at any failure. Anything bigger moves to the full pipeline in the same folder.
+- spec-verify, spec-review, spec-walkthrough and spec-escapes read quick specs (no `tasks/` folder); spec-investigate and spec-create suggest the quick lane for clearly small changes.
+
 ## 1.27.0 — 2026-11-30
 - **Escaped bugs.** New `spec-escapes` skill traces a bug that was fixed after shipping back to the commits and spec that introduced it, names the pipeline stage that missed it (spec, tests, verify, review, or outside the pipeline) from that spec's saved files, proposes one rule for the project context (saved after a yes), and keeps an index. "spec-escapes report" shows which stage misses most. Fixes the pipeline itself caught before shipping are not counted as escapes. No author names anywhere.
 - `spec-driven-dev escapes <fix-sha…> [--json] [--repo=<path>]` blames the lines a fix changed and matches the introducing commits to spec folders.
