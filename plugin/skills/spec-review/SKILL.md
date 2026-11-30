@@ -125,7 +125,7 @@ Fix the blockers and should-fix items now? (y / pick numbers / n)
 - **Someone else's PR:** never push to their branch. Offer to post the findings as PR review
   comments (`gh pr review`), and do it only after the user says yes and has seen the text.
 
-**After a clean review** (no open blockers), mention once: "Run `spec-walkthrough` for a reading
+**After a clean review** (no open blockers), mention once, for after spec-checkpoint and before spec-ship: "Run `spec-walkthrough` for a reading
 guide for the human reviewer? spec-ship adds its short form to the PR." It's optional; don't run
 it unasked.
 

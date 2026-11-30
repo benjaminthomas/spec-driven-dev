@@ -190,11 +190,12 @@ Generate the PR title and body from the unpushed commits:
 - **Build report** (when the branch belongs to a spec and `usage.report` is `all` or `pr`; the
   default is `all`): a `## Built with spec-driven-dev` section, see below.
 - **How to review** (when the branch belongs to a spec and `{specs_dir}/{feature}/walkthrough.md`
-  exists): a `## How to review` section with the first 5 items of its **Read in this order** list
-  and its whole **Needs human eyes** list, then one line `Full guide: specs/{feature}/walkthrough.md`
+  exists): a `## How to review` section with the first 5 items of its reading-order list
+  and its whole needs-human-eyes list (if the guide has no **Needs human eyes** section, it was left out because empty: leave out that half). Find them by heading prefix (`## Read in` and
+  `## Needs human eyes`), so a slightly different heading still works. Then add one line `Full guide: {specs_dir}/{feature}/walkthrough.md`
   when the specs folder is pushed with the code (`git ls-files --error-unmatch` on the file succeeds),
-  otherwise `Full guide: ask the author`. If its `**Change:**` sha and the branch's HEAD sha
-  don't match (compare the shorter as a prefix of the longer), add `(guide written for <sha>; later commits not covered)`. No
+  otherwise `Full guide: ask the author`. If its `**Change:**` sha and the branch's head sha
+  don't match (compare the shorter as a prefix of the longer), ignore later commits that touch only `{specs_dir}/` (check `git diff --name-only <guide sha>..HEAD`); if other files changed, add `(guide written for <sha>; later commits not covered)`. No
   walkthrough.md: leave the section out and don't mention it.
 
 **The build report.** Totals only: never prompts, code, file contents or customer data.

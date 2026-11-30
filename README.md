@@ -610,7 +610,7 @@ for work that was not a spec. See [Capture from chat](#capture-from-chat).
 
 ### Bonus: `spec-walkthrough`, a guide for the reviewer
 
-This one isn't part of the workflow either. After spec-review, it writes a short guide for the person approving the change: what to read first, which code delivers each requirement, what the pipeline already proved, and what still needs human eyes. See [Review walkthrough](#review-walkthrough).
+This one isn't part of the workflow either. After spec-checkpoint, before spec-ship, it writes a short guide for the person approving the change: what to read first, which code delivers each requirement, what the pipeline already proved, and what still needs human eyes. See [Review walkthrough](#review-walkthrough).
 
 ---
 
@@ -642,7 +642,7 @@ something worth keeping, it suggests `spec-capture`.
 
 ## Review walkthrough
 
-After `spec-review` passes, ask for a reading guide. `spec-walkthrough` writes it for the person who will approve the change. It says what to read first and why, which code delivers each requirement, what verify and review already proved, and what still needs human eyes.
+After `spec-checkpoint`, before `spec-ship`, ask for a reading guide. `spec-walkthrough` writes it for the person who will approve the change. It says what to read first and why, which code delivers each requirement, what verify and review already proved, and what still needs human eyes.
 
 Every line comes from a saved file or from git: the spec's requirements, the verification report, the review, the log, the risk scores and the diff. Each line names its source so you can check it. The skill does not use the agent's memory of building the change.
 
@@ -984,14 +984,14 @@ skips that step rather than failing.
 | `spec-create` | 2 · plan | 198 | 1,806 | 6 |
 | `spec-implement` | 3 · build | 334 | 2,872 | 4 |
 | `spec-verify` | 4 · prove | 171 | 1,673 | 1 |
-| `spec-review` | 5 · review | 183 | 1,850 | 1 |
+| `spec-review` | 5 · review | 183 | 1,856 | 1 |
 | `spec-checkpoint` | 6 · commit | 141 | 1,251 | 0 |
-| `spec-ship` | 7 · PR | 266 | 1,797 | 0 |
+| `spec-ship` | 7 · PR | 267 | 1,849 | 0 |
 | `generative-seo` | standalone | 255 | 2,209 | 7 |
 | `spec-experiment` | standalone | 123 | 1,148 | 2 |
 | `spec-capture` | standalone | 114 | 921 | 0 |
-| `spec-walkthrough` | standalone | 167 | 1,419 | 1 |
-| **Total** | | **2,672** | **24,072** | **30** |
+| `spec-walkthrough` | standalone | 184 | 1,689 | 1 |
+| **Total** | | **2,690** | **24,400** | **30** |
 
 - **12** skills: **1** setup + **7** workflow stages + **4** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback

@@ -4,7 +4,7 @@ description: >
   Write a short reading guide for the person who will review and approve a finished change: what
   to read first and why, which code delivers each requirement, what verify and review already
   proved (with links), and what still needs human eyes. Built only from the spec's saved files and
-  git, never from memory of building the change. Use after spec-review, before or after
+  git, never from memory of building the change. Use after spec-checkpoint, before or after
   spec-ship, when the user says "walk me through this change", "how should I review this PR",
   "reviewer guide", "where do I start reading this branch", or "/spec-walkthrough". Works on any
   branch, commit range or pull request, with or without a spec, in any language. Does not hunt
@@ -20,7 +20,7 @@ start, what to look at hardest, what the pipeline already proved, and what it co
 It is not a review. It finds no bugs and ranks no code; `spec-review` does that.
 
 ```
-investigate → create → approve → implement → verify → review → (walkthrough) → checkpoint → ship
+investigate → create → approve → implement → verify → review → checkpoint → (walkthrough) → ship
 ```
 
 ## Project config (read first)
@@ -34,7 +34,7 @@ assume. If `{specs_dir}/team.yml` exists, it holds the team's shared rules: read
 `layout`/`repos`, and `specs_dir`.
 
 **Multi-repo:** write one guide covering every listed repo with changes on this branch, grouped
-by repo. **No config?** Work from the repo itself and say what you assumed.
+by repo, with one **Change:** line per repo and Step 7 run per repo. **No config?** Work from the repo itself and say what you assumed.
 
 ## The one rule: sourced, not remembered
 
@@ -54,9 +54,13 @@ below was run") and do not fill the gap.
 
 | User gave | Diff to describe | Spec |
 |---|---|---|
-| nothing, on a spec's branch | `git diff <merge-base with pr_target>...HEAD`, plus uncommitted changes | `{specs_dir}/{feature}/` matched by branch or ticket |
+| nothing, on a spec's branch | `git diff <merge-base with pr_target>...HEAD`, plus uncommitted changes (the **Change:** line then ends `+ uncommitted`) | `{specs_dir}/{feature}/` matched by branch or ticket |
 | PR number or URL | `gh pr diff <n>` and `gh pr view <n>` | the PR's linked spec, if any |
 | branch, commit range, or paths | that diff | none, unless one matches |
+
+A PR given by number, while the current branch is not the PR's head branch (`gh pr view <n> --json
+headRefName`): build the guide from `gh pr diff <n>` only. Skip the spec-folder writes and Step 7's
+file lists, and say so in the guide.
 
 No spec? Say "no spec: built from the diff and git only" in the guide. Skip the requirement map
 and "Checked by the pipeline". Everything else still works. Without `gh`, fall back to a branch or
@@ -77,7 +81,9 @@ commit range.
 Sort every changed file into the first group that fits, in this order. Highest stakes first.
 
 1. **Deletions:** deleted files, large removed blocks, removed or skipped tests, loosened
-   assertions.
+   assertions. A test file that removes, skips or loosens a test goes here, even if it also adds
+   tests. Skip markers are skip, only, xfail, ignore, disabled or similar in any language. Loosened
+   means fewer or weaker assertions, such as a truthiness-only check.
 2. **Data:** schema, migrations, persisted formats, data backfills, irreversible writes or deletes.
 3. **Trust boundaries:** auth, permissions, tenant isolation, secrets, payments, personal data,
    parsing untrusted input.
@@ -86,7 +92,9 @@ Sort every changed file into the first group that fits, in this order. Highest s
 6. **Main logic:** pick the one path a user or caller follows end to end and list its files in
    call order.
 7. **Tests.**
-8. **Skim:** generated files, lockfiles, snapshots, pure formatting or renames.
+8. **Skim:** generated files, lockfiles, snapshots, pure formatting or renames, and docs
+   (README, changelogs, guides). If the docs or prompts are the product itself, they belong with
+   the main logic (group 6) instead.
 
 Detect each group from the repo's own layout and names: its test folders and file patterns, its
 migration folder, its manifest and CI files. Do not assume one language's conventions.
@@ -110,8 +118,9 @@ Mark ❌ for a requirement with no code, and mark FAIL and SKIPPED verdicts as t
 
 One list of what the pipeline did not settle. Leave out any bullet that is empty:
 
-- changed behaviour with no test file touching it (compare changed source files with changed test
-  files and the task files' **Tests** sections);
+- changed behaviour with no test: check each new or changed function, method, route or branch, not
+  each file. Search the repo's tests for its name (for example `git grep -n <name> -- <test paths>`).
+  If no test calls it, list it;
 - tests deleted, skipped (skip, only, xfail, ignore or similar markers in any language), or with
   fewer or looser assertions;
 - scope added: changed files that no task's Files to Create/Modify lists (spec only);
@@ -130,29 +139,37 @@ and spot-check one item to confirm.
 
 ## Step 7: Stale evidence
 
-1. Record the `HEAD` short sha on the guide's **Change:** line.
-2. Find the commit review ran on: review.md's **Reviewed:** line holds `{base}...{head short sha}`.
-   verification-report.md records only a date, so take the commit verify ran on from the
-   `spec-verify` line in `log.md` if it names one, else `git rev-list -1 --before="<Verified date>" HEAD`.
-   A missing report is said, not guessed: "no review.md: no review commit to compare".
-3. If either commit is older than `HEAD`, list `git diff --name-only <that sha>..HEAD` under "Changed
-   since verify/review", and say the evidence does not cover those files. If verify's commit can't be
-   found, say "verify's commit unknown; its evidence may not cover recent commits" instead.
+With no spec, do only item 1 and leave out the "Changed since" section: there is no verify or
+review evidence to go stale.
+
+1. Take the head of the change you describe: `HEAD`, or the end of the range or PR the user gave.
+   Record its short sha on the guide's **Change:** line, with the run date as `YYYY-MM-DD`.
+2. Find the commit review ran on: the sha after `...` on review.md's **Reviewed:** line, or the commit
+   the report says it ran on ("at …", "on top of …"). Find the commit verify ran on the same way, from
+   verification-report.md or its `spec-verify` line in `log.md`. If several shas fit, name the one used
+   in the guide. A missing report is said, not guessed: "no review.md: no review commit to
+   compare".
+3. If a named commit is older than that head, list `git diff --name-only <that sha>..<head>` under
+   "Changed since verify/review", and say the evidence does not cover those files.
+4. If no sha is named, say "<verify|review> commit unknown; its evidence may not cover commits
+   after <the report's date>". Then list `git log --oneline --since=<date>` within the change.
 
 ## Step 8: Write and report
 
 Use `references/walkthrough-template.md`.
 
 - **With a spec:** write `{specs_dir}/{feature}/walkthrough.md`, overwriting an older one. Append
-  one line to `log.md`: `<date> spec-walkthrough · Guide for <sha>: N reading items, H need human
-  eyes`. In the README's **Resume here**, leave Stage and Next alone and add or replace one line:
-  `- **Walkthrough:** walkthrough.md for <sha>`.
+  one line to `log.md`: `<YYYY-MM-DD> spec-walkthrough · Guide for <sha>: N reading items, H need human
+  eyes` (the run date). In the README's **Resume here**, leave Stage and Next alone and add or replace
+  one line as the last line of the block: `- **Walkthrough:** walkthrough.md for <sha>`.
 - **Without a spec:** show the guide in chat. Write a file only if the user asks.
 
-Then ask: "Post this as a PR comment? (shows the exact text first)". Show the exact text, and
-post it with `gh pr comment <n> --body-file <file>` only after a yes. Say that `spec-ship` adds a
-short form (the first reading items and "Needs human eyes") to the PR body when walkthrough.md
-exists.
+If a PR exists for the branch (`gh pr view` succeeds, or the user gave a PR), ask: "Post this as a
+PR comment? (shows the exact text first)". Show the exact text, and post it with
+`gh pr comment <n> --body-file -`, with the text on stdin so no file is written, only after a yes. With no PR, do not offer.
+
+With a spec, also tell the user that `spec-ship` adds a short form (the first reading items and
+"Needs human eyes") to the PR body.
 
 ## Size
 
