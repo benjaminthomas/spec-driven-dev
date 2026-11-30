@@ -1,6 +1,6 @@
 {
   "name": "ticket-to-pr",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "description": "Parallel-batch spec-driven feature workflow (spec-setup, spec-investigate, spec-create, spec-implement, spec-verify, spec-review, spec-checkpoint, spec-ship) plus a portable SEO/GEO operations skill (generative-seo) for any codebase, a pre-registered experiment skill (spec-experiment), a skill that saves findings from a chat into the project memory (spec-capture), a reading guide for the person reviewing a finished change (spec-walkthrough), a skill that traces a shipped bug to the stage that missed it (spec-escapes), and a quick lane for small changes (spec-quick).",
   "author": {
     "name": "Benjamin Thomas",
