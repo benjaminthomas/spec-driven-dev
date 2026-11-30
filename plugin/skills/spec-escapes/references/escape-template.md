@@ -24,6 +24,8 @@ Index file `{specs_dir}/context/escapes.md`:
 
 ## Key Points
 
+- Index Date column = the date the escape was recorded (YYYY-MM-DD).
+- Rule field: `saved`, `declined` or `not saved: no CONTEXT.md`. The spec's `log.md` line starts with `- `.
 - Append only. Never edit an earlier entry or row.
 - One entry per confirmed introducing commit.
 - No names of people, anywhere. Commits and stages only.

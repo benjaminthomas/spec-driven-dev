@@ -133,5 +133,34 @@ assert.throws(() => traceFixes(tmp, ["--output=x"]), /Not a commit/);
 // end to end through the CLI, in a folder with no .spec-driven.yml
 const out = JSON.parse(execFileSync("node", [CLI, "escapes", fix, "--json", `--repo=${tmp}`], { cwd: os.tmpdir() }).toString());
 assert.equal(out.fixes[0].sha, fix);
+// --repo from another folder: the specs folder is the repo's own, not the current folder's
+assert.equal(out.fixes[0].introduced_by.find((c) => c.sha === c2).spec?.feature, "beta");
 assert.throws(() => execFileSync("node", [CLI, "escapes"], { cwd: tmp, stdio: "pipe" }), /Use: spec-driven-dev escapes/);
+// fixtures: diff.noprefix, --repo=<subfolder>, workspace config above the repo, bad --repo, astral path
+const tmp2 = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "escapes-test2-")));
+const g2 = (...a) => execFileSync("git", a, { cwd: tmp2, stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
+const put2 = (f, t) => { fs.mkdirSync(path.dirname(path.join(tmp2, f)), { recursive: true }); fs.writeFileSync(path.join(tmp2, f), t); };
+const com2 = (m) => { g2("add", "-A"); g2("commit", "-q", "-m", m); return g2("rev-parse", "HEAD"); };
+g2("init", "-q"); g2("config", "user.name", "T"); g2("config", "user.email", "t@example.com"); g2("config", "diff.noprefix", "true");
+put2("sub/f.txt", "x1\nx2\nx3\n"); put2('q"\u{1F600}.txt', "e1\ne2\n");
+const i1 = com2("feat: intro");
+put2("sub/f.txt", "x1\nx2 fixed\nx3\n"); put2('q"\u{1F600}.txt', "e1\ne2 fixed\n");
+const f2 = com2("fix: x");
+let t2 = traceFixes(tmp2, [f2]).fixes[0];
+assert.deepEqual(t2.introduced_by.map((c) => c.sha), [i1]);
+assert.deepEqual(t2.files.map((f) => f.path).sort(), ['q"\u{1F600}.txt', "sub/f.txt"]);
+assert.equal(t2.skipped, undefined);
+t2 = traceFixes(path.join(tmp2, "sub"), [f2]).fixes[0];
+assert.deepEqual(t2.introduced_by.map((c) => c.sha), [i1]);
+assert.throws(() => traceFixes(path.join(tmp2, "nope"), [f2]), /No such folder: .*nope/);
+// workspace folder (not a repo) with the config, member repo beneath it
+const ws = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "escapes-ws-")));
+fs.mkdirSync(path.join(ws, "specs", "feat1"), { recursive: true });
+fs.writeFileSync(path.join(ws, "specs", "feat1", "README.md"), "# feat1\n");
+fs.writeFileSync(path.join(ws, "specs", "feat1", "log.md"), `- shipped ${i1.slice(0, 7)}\n`);
+fs.renameSync(tmp2, path.join(ws, "member"));
+fs.writeFileSync(path.join(ws, ".spec-driven.yml"), "layout: multi-repo\nrepos:\n  - member\nspecs_dir: specs\n");
+const w = JSON.parse(execFileSync("node", [CLI, "escapes", f2, "--json"], { cwd: path.join(ws, "member") }).toString());
+assert.equal(w.fixes[0].introduced_by[0].spec?.feature, "feat1");
+assert.throws(() => execFileSync("node", [CLI, "escapes", f2, "--repo=" + path.join(ws, "nope")], { cwd: ws, stdio: "pipe" }), /No such folder/);
 console.log("escapes: ok");

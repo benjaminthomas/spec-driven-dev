@@ -665,6 +665,8 @@ A bug got through anyway. Run this after the bug is fixed. `spec-escapes` finds 
 
 Give it the fix commit, a PR, or a ticket key. The `spec-driven-dev escapes <fix-sha>` command blames the lines the fix changed and finds the spec that shipped them. Files it cannot blame are listed as skipped.
 
+First it checks that the fix is not part of that spec's own work. A bug caught by review or verify before the spec shipped is not an escape, and nothing is recorded.
+
 The skill then names the stage that missed it, from that spec's saved files:
 
 | Stage | Meaning |
@@ -1021,8 +1023,8 @@ skips that step rather than failing.
 | `spec-experiment` | standalone | 123 | 1,148 | 2 |
 | `spec-capture` | standalone | 114 | 921 | 0 |
 | `spec-walkthrough` | standalone | 184 | 1,689 | 1 |
-| `spec-escapes` | standalone | 135 | 1,120 | 1 |
-| **Total** | | **2,825** | **25,520** | **31** |
+| `spec-escapes` | standalone | 152 | 1,338 | 1 |
+| **Total** | | **2,842** | **25,738** | **31** |
 
 - **13** skills: **1** setup + **7** workflow stages + **5** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback

@@ -890,10 +890,13 @@ function scope() {
 }
 
 function escapes() {
-  const { root, c } = loadConfig(); // works with no config: root is then the git top
+  // The repo is --repo or the git top of the current folder; a config (looked up from there, then here) only sets specs_dir.
+  const repo = opt("repo") ? path.resolve(DIR, opt("repo")) : gitTop(DIR);
+  const file = fs.existsSync(repo) ? findConfig(repo) || findConfig(DIR) : null;
+  const c = file ? readConfig(file) : {};
   const shas = args.slice(args.indexOf("escapes") + 1).filter((a) => !a.startsWith("-"));
   if (!shas.length) throw new Error("Use: spec-driven-dev escapes <fix-sha…> [--json] [--repo=<path>]");
-  const res = traceFixes(path.resolve(DIR, opt("repo") || root), shas, { specsDir: path.resolve(root, c.specs_dir || "specs") });
+  const res = traceFixes(repo, shas, file ? { specsDir: path.resolve(path.dirname(file), c.specs_dir || "specs") } : {});
   console.log(flag("json") ? JSON.stringify(res, null, 2) : escapesText(res));
 }
 

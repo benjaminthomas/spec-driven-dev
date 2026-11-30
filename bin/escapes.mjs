@@ -15,18 +15,19 @@ function unquote(p) {
   const bytes = [];
   const esc = { t: 9, n: 10, r: 13, a: 7, b: 8, f: 12, v: 11, '"': 34, "\\": 92 };
   const inner = p.slice(1, -1);
-  for (let i = 0; i < inner.length; i++) {
-    const m = inner[i] === "\\" && /^[0-7]{3}/.exec(inner.slice(i + 1));
+  const chars = [...inner]; // by code point, so astral characters stay whole
+  for (let i = 0; i < chars.length; i++) {
+    const m = chars[i] === "\\" && /^[0-7]{3}/.exec(chars.slice(i + 1, i + 4).join(""));
     if (m) { bytes.push(parseInt(m[0], 8)); i += 3; }
-    else if (inner[i] === "\\" && inner[i + 1] in esc) bytes.push(esc[inner[++i]]);
-    else bytes.push(...Buffer.from(inner[i]));
+    else if (chars[i] === "\\" && chars[i + 1] in esc) bytes.push(esc[chars[++i]]);
+    else bytes.push(...Buffer.from(chars[i]));
   }
   return Buffer.from(bytes).toString("utf8");
 }
 
 // Changed files of a fix with the old-side line ranges to blame. Added files are skipped (no history).
 function changedRanges(repo, parent, sha) {
-  const out = git(repo, ["diff", "-U0", "--no-color", "-w", "--find-renames", parent, sha]);
+  const out = git(repo, ["diff", "-U0", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", "--no-ext-diff", "--no-textconv", "-w", "--find-renames", parent, sha]);
   const files = []; let f = null;
   for (const line of out.split("\n")) {
     if (line.startsWith("diff --git ")) { f = { status: "M", old_path: "", path: "", ranges: [] }; files.push(f); }
@@ -64,16 +65,20 @@ function matchSpec(repo, specs, c) {
   }
   for (const s of specs) if (c.subject.includes(`(${s.feature})`)) return { feature: s.feature, how: "subject" };
   for (const s of specs) {
-    for (const m of s.review.matchAll(/\b([0-9a-f]{7,40})\.{2,3}([0-9a-f]{7,40})\b/g)) {
-      const x = resolve(repo, m[1]), y = resolve(repo, m[2]);
-      if (x && y && ok(repo, ["merge-base", "--is-ancestor", c.sha, y]) && !ok(repo, ["merge-base", "--is-ancestor", c.sha, x])) return { feature: s.feature, how: "reviewed-range" };
+    for (const [x, y] of s.ranges) {
+      if (ok(repo, ["merge-base", "--is-ancestor", c.sha, y]) && !ok(repo, ["merge-base", "--is-ancestor", c.sha, x])) return { feature: s.feature, how: "reviewed-range" };
     }
   }
   return null;
 }
 
-export function traceFixes(repo, shas, { specsDir = path.join(repo, "specs") } = {}) {
-  const specs = loadSpecs(specsDir);
+export function traceFixes(repo, shas, { specsDir } = {}) {
+  if (!fs.existsSync(repo)) throw new Error(`No such folder: ${repo}`);
+  try { repo = git(repo, ["rev-parse", "--show-toplevel"]).trim() || repo; } catch { /* not a repo: later calls report it */ }
+  const specs = loadSpecs(specsDir ?? path.join(repo, "specs"));
+  for (const s of specs) { // resolve each reviewed range once, not per commit
+    s.ranges = [...s.review.matchAll(/\b([0-9a-f]{7,40})\.{2,3}([0-9a-f]{7,40})\b/g)].map((m) => [resolve(repo, m[1]), resolve(repo, m[2])]).filter(([x, y]) => x && y);
+  }
   const fixes = shas.map((input) => {
     if (input.startsWith("-")) throw new Error(`Not a commit: ${input}`);
     const sha = resolve(repo, input);
@@ -85,18 +90,19 @@ export function traceFixes(repo, shas, { specsDir = path.join(repo, "specs") } =
     const files = [], skipped = [];
     for (const f of changedRanges(repo, parent, sha)) {
       try {
-        for (const [s, e, adj] of f.ranges) {
-          let cur = null;
-          for (const line of git(repo, ["blame", "-w", "--porcelain", "-L", `${s},${e}`, parent, "--", f.old_path]).split("\n")) {
-            const h = /^([0-9a-f]{40}) \d+ (\d+)/.exec(line);
-            if (h) {
-              cur = { sha: h[1] };
-              if (!meta.has(cur.sha)) meta.set(cur.sha, {});
-              const k = `${f.old_path}\0${h[2]}`;
-              if (!marks.get(k) || marks.get(k).adj) marks.set(k, { sha: cur.sha, adj, file: f.old_path });
-            } else if (cur && line.startsWith("summary ")) meta.get(cur.sha).subject = line.slice(8);
-            else if (cur && line.startsWith("committer-time ")) meta.get(cur.sha).time = line.slice(15);
-          }
+        const inRange = (n) => f.ranges.filter(([s, e]) => n >= s && n <= e);
+        let cur = null;
+        const L = f.ranges.flatMap(([s, e]) => ["-L", `${s},${e}`]);
+        for (const line of git(repo, ["blame", "-w", "--porcelain", ...L, parent, "--", f.old_path]).split("\n")) {
+          const h = /^([0-9a-f]{40}) \d+ (\d+)/.exec(line);
+          if (h) {
+            cur = { sha: h[1] };
+            if (!meta.has(cur.sha)) meta.set(cur.sha, {});
+            const adj = inRange(+h[2]).every((r) => r[2]);
+            const k = `${f.old_path}\0${h[2]}`;
+            if (!marks.get(k) || marks.get(k).adj) marks.set(k, { sha: cur.sha, adj, file: f.old_path });
+          } else if (cur && line.startsWith("summary ")) meta.get(cur.sha).subject = line.slice(8);
+          else if (cur && line.startsWith("committer-time ")) meta.get(cur.sha).time = line.slice(15);
         }
       } catch (err) {
         for (const [k, v] of marks) if (v.file === f.old_path) marks.delete(k);
@@ -119,7 +125,7 @@ export function traceFixes(repo, shas, { specsDir = path.join(repo, "specs") } =
     const info = git(repo, ["show", "-s", "--format=%ct%n%s", sha]).split("\n");
     return { sha, short: sha.slice(0, 7), subject: info[1], date: day(info[0]), files, ...(skipped.length && { skipped }), introduced_by };
   });
-  return { repo, specs_dir: specsDir, fixes };
+  return { repo, specs_dir: specsDir ?? path.join(repo, "specs"), fixes };
 }
 
 export function escapesText(res) {
