@@ -70,6 +70,8 @@ end-to-end) and every `tasks/task-*.md`'s own **Acceptance Criteria** section (t
 them into one ordered list, each item tagged with its source (`requirements` or the task
 filename).
 
+**Quick-lane specs** (no `tasks/` folder): if the spec folder has no `tasks/` folder, take criteria only from `requirements.md`'s **Acceptance Criteria**. A quick spec has no Task Status section; it is ready to verify when its Resume here says `Stage: fixed, test passing`.
+
 Split the merged list into two kinds, because they're verified completely differently:
 
 - **Static criteria** — things like "lint passes" or "the production build succeeds."

@@ -358,6 +358,8 @@ evidence points to — reusing existing patterns the investigation actually foun
 architecture invented on the spot. It is not permission to start building; flag any business
 decision it depends on.
 
+**Quick-lane specs** (no `tasks/` folder): if the change is clearly small and low-risk (at most 3 non-test files, no schema or persisted-data change, no auth, secrets, payments or personal data, no public contract, and, only when GitRisk is on, no high or critical GitRisk file), you may suggest `spec-quick` as the next step instead of `spec-create`. Only suggest it; never switch lanes yourself.
+
 ## Step 9b — Tracker update
 
 If the work came from a ticket and `tracker.updates` isn't `off`, follow `tracker-updates.md` in the installed `spec-setup` skill's references folder: post the

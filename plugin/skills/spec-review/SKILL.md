@@ -69,7 +69,7 @@ review on a weaker model than the code was written with misses things.
 
 1. **Against the spec.** For each requirement R1…, point to the code that delivers it, or report it
    as missing. Flag changes no task asked for (scope creep) and task-listed files that weren't
-   touched. Non-goals that got built count as findings.
+   touched. Non-goals that got built count as findings. **Quick-lane specs** (no `tasks/` folder): compare the diff to `requirements.md`'s **Files** list (tests excluded) instead.
 2. **Against the project's memory.** Conventions, off-limits areas, and pitfalls from Step 2. A
    broken recorded convention is a finding. Quote the convention and its source. Check the
    **commits** too, not just the diff: `git log --format='%h %an <%ae>%n%B' <base>..HEAD` against

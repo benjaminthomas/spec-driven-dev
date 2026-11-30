@@ -74,6 +74,8 @@ A `specs/{feature}/` directory containing:
 
 This structure is produced by the `spec-create` skill. If the user doesn't have a spec folder, suggest they create one first.
 
+**Quick-lane specs** (no `tasks/` folder): a spec with no `tasks/` folder and a `Lane: quick` line in its README has no batches to run. Point the user to `spec-quick` (or `spec-create` to build the full spec) instead of looking for batches.
+
 ## Orchestration
 
 ### Step 1: Load the Spec

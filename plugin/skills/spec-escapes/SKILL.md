@@ -87,6 +87,8 @@ that commit. Unsure whether the fix came before or after the feature shipped? As
 
 ## Step 4: Name the stage
 
+**Quick-lane specs** (no `tasks/` folder): read `requirements.md`'s **Files** and **Test** lines instead of `tasks/*.md`; the `tests` stage then means the **Test** line did not cover the failing case.
+
 For each confirmed commit that has a spec, read only that spec's `requirements.md`, the
 `tasks/*.md` files whose **Files** list the changed files, `verification-report.md`, `review.md`,
 and the last ~30 lines of `log.md`. Pick the first stage that fits, in this order:

@@ -123,7 +123,7 @@ One list of what the pipeline did not settle. Leave out any bullet that is empty
   If no test calls it, list it;
 - tests deleted, skipped (skip, only, xfail, ignore or similar markers in any language), or with
   fewer or looser assertions;
-- scope added: changed files that no task's Files to Create/Modify lists (spec only);
+- scope added: changed files that no task's Files to Create/Modify lists (spec only); **Quick-lane specs** (no `tasks/` folder): use `requirements.md`'s **Files** list.
 - criteria that are SKIPPED or not covered by verify;
 - review.md findings with `Status: open` or `accepted by …`;
 - every group 2 and group 3 file, named again here.

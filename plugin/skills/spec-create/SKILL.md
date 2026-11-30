@@ -74,6 +74,8 @@ If a `{specs_dir}/*/investigation.md` (default `specs/`) from `spec-investigate`
 
 If the conversation already contains planning context (requirements discussed, technical decisions made, architecture outlined), extract all of it. Review the entire conversation to ensure nothing is lost — the spec is the single source of truth, and anything not captured here disappears.
 
+**Quick-lane specs** (no `tasks/` folder): if the change fits those limits (at most 3 non-test files, no schema or persisted-data change, no auth, secrets, payments or personal data, no public contract, and, only when GitRisk is on, no high or critical GitRisk file), you may suggest `spec-quick`; only suggest, never switch on your own. If the folder already holds a quick spec (no `tasks/`, `Lane: quick` in its README), this is `spec-quick`'s escalation path: build the full spec from its `requirements.md`, keep its `log.md`, and remove the `Lane: quick` line from the README once the full spec is written.
+
 If no planning conversation exists, interview the user:
 - What does this feature do and why does it matter?
 - What are the acceptance criteria?
