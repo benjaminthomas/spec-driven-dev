@@ -60,8 +60,10 @@ Anything they skip stays out. Don't guess to fill gaps.
 ## 2b. New project: record intent
 
 There's nothing to audit. Follow `stack-advisor.md` in this folder: offer a researched
-recommendation, or save the stack the user names, marked `(you told me)`. Then ask about any other
-conventions and architecture choices not covered, saved as `(you told me)`. Ask the product question
+recommendation, or save the stack the user names, marked `(you told me)`. Then the advisor runs
+`starter-standards.md`. If the user accepts standards, that step replaces the open question about
+other conventions and architecture choices. If they skip standards, ask that question, saved as
+`(you told me)`. Ask the product question
 (what it does, who uses it) unless the advisor's gather already got a description. Then ask the
 remaining section 3 questions that apply (off-limits areas, rules in people's heads, direction),
 and never repeat anything already asked.
@@ -81,3 +83,6 @@ and never repeat anything already asked.
 Never start over. Read the commit on the index's header line, then look at
 `git diff --stat <that commit>..HEAD` and re-check only the areas whose files changed. Update those
 lines, move superseded ones to `context/archive.md`, and update the header commit.
+
+To refresh the standards ("refresh the standards"), re-run `starter-standards.md` sections 3 to 5
+and show what changed before saving.

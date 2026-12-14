@@ -109,6 +109,8 @@ If they aren't ready to choose ("not decided"), save nothing and move on.
 
 ## 7. Report
 
+Before the report, follow `starter-standards.md` in this folder.
+
 One report at the end. If `audit.md` section 4 is still to run, fold this into its report.
-List the files written and the one-line decision. Add: "Re-run spec-setup's refresh later; the
+List the files written, including any standards files, and the one-line decision. Add: "Re-run spec-setup's refresh later; the
 stack is re-checked only if you ask."

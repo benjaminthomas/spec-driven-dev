@@ -39,6 +39,9 @@ the answers to `.spec-driven.yml` (keys: `layout`, `repos`, `tracker`, `git`, `c
   `context/<area>.md` files this feature touches. Never load the archive.
 - **Copy, don't link.** Put only the 3–5 lines each task needs into that task's **Project Context**.
   Coders never read the context files, which keeps parallel coders from each loading them.
+- **Standards.** If `{specs_dir}/context/standards.md` exists, read it once and copy the rules that
+  apply to each task into its **Project Context**, with their enforcement tag. `tool:` rules also go
+  in the task's Acceptance Criteria as "the project's lint/test commands pass".
 - **Trace requirements.** Number them R1, R2… (keep the investigation's numbers), fill **Covers** in
   every task and the **Coverage** table in requirements.md. Don't finish while a requirement has no
   task.

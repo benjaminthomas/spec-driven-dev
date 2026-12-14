@@ -56,7 +56,7 @@ Write or change the test named under **Test**, run the test command, and confirm
 
 ## Step 4: Fix
 
-Make the smallest change that makes the test pass, only in the files listed under **Files** (plus tests). Run the test again and log the passing line. Run lint and typecheck if the project has them.
+Make the smallest change that makes the test pass, only in the files listed under **Files** (plus tests). Run the test again and log the passing line. Run lint and typecheck if the project has them. If `{specs_dir}/context/standards.md` exists, follow the rules that apply to the files you change.
 
 ## Step 5: Escalate when it grows
 

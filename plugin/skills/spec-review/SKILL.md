@@ -73,7 +73,9 @@ review on a weaker model than the code was written with misses things.
 2. **Against the project's memory.** Conventions, off-limits areas, and pitfalls from Step 2. A
    broken recorded convention is a finding. Quote the convention and its source. Check the
    **commits** too, not just the diff: `git log --format='%h %an <%ae>%n%B' <base>..HEAD` against
-   any recorded rule on commit format, authorship, or trailers.
+   any recorded rule on commit format, authorship, or trailers. If `{specs_dir}/context/standards.md`
+   exists, check the diff against its `review` rules (its `tool` rules are covered by the project's
+   commands in pass 4). A broken rule is a finding: quote the rule, its category and its source.
 3. **The code.** Correctness (logic, edge cases, error paths, races), security (injection, authz,
    secrets, unsafe input), data safety (migrations, deletes, irreversible writes), tests (behaviour
    without a test, tests weakened, skipped or deleted), and performance on hot paths only.
