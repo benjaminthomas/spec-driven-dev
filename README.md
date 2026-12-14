@@ -273,6 +273,7 @@ commit and file counts. Then "run spec-setup" in your AI tool builds the project
 - **New project:** it offers a stack advisor. Describe the plan and budget, and it recommends one
   stack with one or two alternatives, checking current versions and costs on the web when the AI tool
   can search. Nothing is saved until you confirm. If you already know your stack, just name it.
+  After the stack is chosen it also offers starter standards (see below).
 
 Everything is kept small on purpose, because loading context costs tokens:
 
@@ -294,6 +295,19 @@ prints just those areas, with no model involved. `doctor` checks the size limits
 lines that point to files that no longer exist. If you install
 [graphify](https://github.com/Graphify-Labs/graphify), the skills use it for cheaper code
 navigation. It's optional (`context.graph: off` turns it off), and nothing is installed for you.
+
+### Starter standards
+
+On a new project, after the stack is chosen, `spec-setup` offers a researched, current set of
+standards for that stack. It covers folder layout and layer rules, naming, lint and format, types,
+errors and logging, testing, a security baseline, CI, and accessibility for UIs. You accept, change
+or skip each category. Each rule is marked as enforced by a **tool** or by **review** only. A rule a
+tool checks is followed on every change; a written rule is followed most of the time. Up to 8 short
+rules go in `specs/CONTEXT.md`, and the full set in `specs/context/standards.md`. Then it offers a
+**foundation spec** (through `spec-create`) that sets up the enforcing tools: folders, lint and
+format config, layer rules, a pre-commit hook and CI, and records the commands in `.spec-driven.yml`.
+`spec-create` copies the rules that apply into each task, `spec-review` checks the review-only
+rules, and `spec-quick` follows them. Say "refresh the standards" to re-check them later.
 
 ### Sharing specs with your team
 

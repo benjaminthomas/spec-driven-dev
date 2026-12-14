@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Starter standards.** On a new project, after the stack is chosen, spec-setup offers researched, current standards for that stack (folder layout and layer rules, naming, lint and format, types, errors and logging, testing, security, CI, accessibility for UIs). You accept, change or skip each part. Short rules go in `CONTEXT.md`, the full set in `context/standards.md`, each marked as enforced by a tool or by review. It then offers a foundation spec that sets up the enforcing tools through the normal pipeline.
+- spec-create copies the standards that apply into each task, spec-review checks the review-only rules, and spec-quick follows them. "refresh the standards" re-checks them.
+
 ## 1.28.0 — 2026-11-30
 - **Quick lane.** New `spec-quick` skill for small, low-risk changes: checks the change fits (at most 3 non-test files; no data, auth, payment, personal-data or public API change; no high-risk file), writes a short spec, writes a failing test first, makes the fix, then runs verify, review and checkpoint, stopping at any failure. Anything bigger moves to the full pipeline in the same folder.
 - spec-verify, spec-review, spec-walkthrough and spec-escapes read quick specs (no `tasks/` folder); spec-investigate and spec-create suggest the quick lane for clearly small changes.
