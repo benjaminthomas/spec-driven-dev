@@ -286,7 +286,9 @@ Skip if `{specs_dir}/CONTEXT.md` already exists (offer a refresh instead, see `r
 ## After setup
 
 Finish with **one** next step, not a list: "Setup's done. Say *investigate STP-123* to start your
-first ticket." If anything was left out (a tracker URL, a repo not cloned), name it in one line.
+first ticket." (with a tracker; use its real key format), or with no tracker, "Say *investigate:
+<what you want to build first>* to start." On a new project with a foundation spec offered, that is
+the first step. If anything was left out (a tracker URL, a repo not cloned), name it in one line.
 
 ## Quick switches (plain words, no YAML)
 

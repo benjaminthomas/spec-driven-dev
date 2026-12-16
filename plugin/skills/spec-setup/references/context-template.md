@@ -63,6 +63,10 @@ Updated 2026-11-10
 <!-- risk:end -->
 ```
 
+On a new project with nothing to audit yet, the header line is
+`Project: new · intent recorded (<YYYY-MM-DD>) · graph: none`. A section with nothing to record
+yet (such as **Product** when the person skipped it) keeps its heading and says "Not recorded yet."
+
 The **Risk hotspots** block is written by `spec-driven-dev risk` (setup, every batch, checkpoint) and
 replaced in place, so don't edit it. It's the shared part of GitRisk: `context/risk.md` itself is
 gitignored because it's regenerated on every run.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- spec-setup on a brand-new project: `doctor` no longer reports missing branches before the first commit, and says GitRisk scores start once there is history instead of flagging a missing `risk.md`. The project memory gets a defined new-project header line, and setup ends with an example that fits a project with no tracker.
+
 ## 1.29.0 — 2026-12-16
 - **Starter standards.** On a new project, after the stack is chosen, spec-setup offers researched, current standards for that stack (folder layout and layer rules, naming, lint and format, types, errors and logging, testing, security, CI, accessibility for UIs). You accept, change or skip each part. Short rules go in `CONTEXT.md`, the full set in `context/standards.md`, each marked as enforced by a tool or by review. It then offers a foundation spec that sets up the enforcing tools through the normal pipeline.
 - spec-create copies the standards that apply into each task, spec-review checks the review-only rules, and spec-quick follows them. "refresh the standards" re-checks them.

@@ -1049,7 +1049,7 @@ skips that step rather than failing.
 
 | Skill | Stage | SKILL.md lines | Words | Supporting files |
 |---|---|---:|---:|---:|
-| `spec-setup` | 0 · configure | 326 | 3,659 | 8 |
+| `spec-setup` | 0 · configure | 328 | 3,695 | 8 |
 | `spec-investigate` | 1 · understand | 397 | 3,532 | 1 |
 | `spec-create` | 2 · plan | 203 | 1,945 | 6 |
 | `spec-implement` | 3 · build | 336 | 2,913 | 4 |
@@ -1063,7 +1063,7 @@ skips that step rather than failing.
 | `spec-walkthrough` | standalone | 184 | 1,698 | 1 |
 | `spec-escapes` | standalone | 154 | 1,366 | 1 |
 | `spec-quick` | quick lane | 82 | 1,192 | 1 |
-| **Total** | | **2,940** | **27,302** | **33** |
+| **Total** | | **2,942** | **27,338** | **33** |
 
 - **14** skills: **1** setup + **7** workflow stages + **1** quick lane + **5** standalone
 - **5** tools supported natively (Claude Code, Codex CLI, Cursor, OpenCode, Antigravity), plus an MCP fallback

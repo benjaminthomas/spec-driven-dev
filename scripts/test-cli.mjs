@@ -687,6 +687,15 @@ assert.equal(cli("--version").trim(), JSON.parse(fs.readFileSync(path.join(path.
 // 11. bad input fails loudly
 assert.throws(() => cli("--yes", "--tools=nope", "--no-setup", `--dir=${single}`));
 
+// new project with no commits yet: branches can't exist and risk has no history — notes, not problems
+const fresh = path.join(tmp, "fresh");
+fs.mkdirSync(fresh, { recursive: true }); sh(fresh, "init", "-q", "-b", "main");
+fs.writeFileSync(path.join(fresh, ".spec-driven.yml"), "version: 1\nlayout: single\ngit:\n  base_branch: main\n  pr_target: main\nrisk:\n  enabled: on\ncontext:\n  project: new\nspecs_dir: specs\n");
+d = doctor(fresh);
+assert.equal(d.code, 0, d.out);
+assert.ok(!d.out.includes("doesn't exist (locally") && d.out.includes("no commits yet"), d.out);
+assert.ok(!d.out.includes("risk.md doesn't exist") && d.out.includes("once the project has history"), d.out);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.rmSync(home, { recursive: true, force: true });
 console.log("✓ cli self-check passed");

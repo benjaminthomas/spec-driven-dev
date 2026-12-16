@@ -719,7 +719,9 @@ function doctor() {
     if (c.layout !== "monorepo" && !isRepo(gitDir)) { problems.push(`${label}: not a git repo`); continue; }
     if (c.layout === "multi-repo" && !r.role) notes.push(`${label}: no role — investigations search better with one`);
     if (/\(role inferred, verify\)/.test(r.role || "")) notes.push(`${label}: role is still marked "inferred, verify"`);
-    for (const k of ["base_branch", "pr_target"]) {
+    const noCommits = isRepo(gitDir) && !run("git", ["rev-parse", "--verify", "--quiet", "HEAD"], gitDir);
+    if (noCommits) notes.push(`${label}: no commits yet — branch checks skipped until the first commit`);
+    for (const k of noCommits ? [] : ["base_branch", "pr_target"]) {
       const b = r.git?.[k] || c.git?.[k];
       if (b && b !== "default" && isRepo(gitDir) && !run("git", ["rev-parse", "--verify", "--quiet", `refs/remotes/${c.git?.remote || "origin"}/${b}`], gitDir) && !run("git", ["rev-parse", "--verify", "--quiet", `refs/heads/${b}`], gitDir))
         problems.push(`${label}: git.${k} "${b}" doesn't exist (locally or on ${c.git?.remote || "origin"})`);
@@ -762,7 +764,9 @@ function doctor() {
   if (c.risk) {
     if (c.risk.enabled && !["on", "off"].includes(c.risk.enabled)) problems.push(`risk.enabled "${c.risk.enabled}" must be on or off`);
     problems.push(...weightProblems(c.risk.weights));
-    if (c.risk.enabled !== "off" && !fs.existsSync(path.join(specs, "context", "risk.md"))) notes.push(`risk is on but ${c.specs_dir || "specs"}/context/risk.md doesn't exist — run: spec-driven-dev risk`);
+    if (c.risk.enabled !== "off" && !fs.existsSync(path.join(specs, "context", "risk.md"))) notes.push(c.context?.project === "new" && !run("git", ["rev-parse", "--verify", "--quiet", "HEAD"], root)
+      ? `risk is on: scores start once the project has history (run: spec-driven-dev risk later)`
+      : `risk is on but ${c.specs_dir || "specs"}/context/risk.md doesn't exist — run: spec-driven-dev risk`);
   }
   console.log(`Checked ${file}`);
   for (const n of notes) console.log(`  • ${n}`);

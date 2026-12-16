@@ -74,6 +74,7 @@ and never repeat anything already asked.
   stack Decisions and Conventions lines and the Areas row that `stack-advisor.md` held back.
   Create an area file only where you learned more than fits in one line. Most areas start with none.
 - Put the audited commit on the index's header line (`audited at <short sha> (<date>)`).
+  On a new project there is nothing to audit: use `Project: new · intent recorded (<YYYY-MM-DD>) · graph: none`.
 - Never write secrets. Ask before saving sensitive business details.
 - Report: the file path, the number of areas, and what was skipped. On a new project this also
   carries the stack advisor's report.
