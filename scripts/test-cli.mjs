@@ -158,12 +158,13 @@ fs.mkdirSync(path.join(big, "specs/context"), { recursive: true });
 fs.writeFileSync(path.join(big, "specs/CONTEXT.md"), "# Project context\n- retries live in `src/billing/retry.ts:1`\n- old helper `src/legacy/old.ts`\n- see `context/billing.md`\n- npm `@acme/pkg`\n");
 fs.writeFileSync(path.join(big, "specs/context/billing.md"), "# Billing\n- never retry more than 3 times\n");
 fs.writeFileSync(path.join(big, "specs/context/archive.md"), "x\n".repeat(500));  // archive is exempt from limits
+fs.writeFileSync(path.join(big, "specs/context/standards.md"), "# Standards\n- routes live in `src/planned/routes` — review\n");  // planned paths, not facts
 assert.ok(cli("context", `--dir=${big}`).includes("retries live in"));
 let ctx = cli("context", `--dir=${big}`, "--areas=billing,auth");
 assert.ok(ctx.includes("never retry more than 3") && ctx.includes("no specs/context/auth.md") && !ctx.includes("retries live in"), ctx);
 d = doctor(big);
 assert.equal(d.code, 0, d.out);
-assert.ok(d.out.includes("`src/legacy/old.ts`, which no longer exists") && !d.out.includes("retry.ts`, which") && !d.out.includes("context/billing.md`, which") && !d.out.includes("@acme/pkg"), d.out);
+assert.ok(d.out.includes("`src/legacy/old.ts`, which no longer exists") && !d.out.includes("retry.ts`, which") && !d.out.includes("context/billing.md`, which") && !d.out.includes("@acme/pkg") && !d.out.includes("src/planned/routes"), d.out);
 fs.writeFileSync(path.join(big, "specs/context/billing.md"), "x\n".repeat(160));
 d = doctor(big);
 assert.ok(d.code === 1 && d.out.includes("context/billing.md is 161 lines (limit 150)"), d.out);

@@ -85,4 +85,5 @@ Never start over. Read the commit on the index's header line, then look at
 lines, move superseded ones to `context/archive.md`, and update the header commit.
 
 To refresh the standards ("refresh the standards"), re-run `starter-standards.md` sections 3 to 5
-and show what changed before saving.
+and show what changed before saving. This needs `context/standards.md`; without it, say no standards
+were set up and stop.
