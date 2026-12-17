@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.29.1 — 2026-12-17
 - spec-setup on a brand-new project: `doctor` no longer reports missing branches before the first commit, and says GitRisk scores start once there is history instead of flagging a missing `risk.md`. The project memory gets a defined new-project header line, and setup ends with an example that fits a project with no tracker.
 
 ## 1.29.0 — 2026-12-16
